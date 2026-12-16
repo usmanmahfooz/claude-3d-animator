@@ -1,73 +1,214 @@
+<div align="center">
+
+<img src="docs/banner.jpg" alt="Claude 3D Animator: a Claude skill that makes 3D animation and 3D videos in plain C++, no Blender" width="100%">
+
 # Claude 3D Animator
 
-**Turn Claude into a 3D animator.** No Blender, no game engine: Claude writes the scene, the camera, the light,
-the motion and the music in plain C++, renders every frame, and reviews the film before handing it to you.
+### The Claude skill that turns Claude into a 3D animator. Text to 3D video in plain C++. No Blender.
 
-[![Short made with this skill](docs/short.jpg)](https://www.youtube.com/@UsmanWith-Ai)
+[![Claude Skill](https://img.shields.io/badge/Claude-Skill-D97757?style=for-the-badge&logo=anthropic&logoColor=white)](3d-animator/SKILL.md)
+[![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](3d-animator/engine/stage.hpp)
+[![60 fps](https://img.shields.io/badge/render-60%20fps-2EA44F?style=for-the-badge)](3d-animator/references/workflow.md)
+[![MIT](https://img.shields.io/badge/license-MIT-F5C542?style=for-the-badge)](LICENSE)
+[![YouTube](https://img.shields.io/badge/YouTube-@UsmanWith--Ai-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@UsmanWith-Ai)
 
-Made by **UsmanWithAi** · YouTube [@UsmanWith-Ai](https://www.youtube.com/@UsmanWith-Ai)
+**[Install](#-install-in-30-seconds)** · **[Styles](#-16-animation-styles)** · **[How it works](#-how-it-works)** · **[Examples](#-example-films)** · **[FAQ](#-faq)**
 
-## What you get
+</div>
 
-- **A skill for Claude** (`3d-animator/`): the full pipeline from script to a reviewed MP4, written so Claude
-  follows it step by step.
-- **16 animation styles** as working code: golden blinds light, a flat "before" look, wireframe flashes, words
-  written in light, extruded 3D lettering, a retro CRT terminal, a code wall with a whip pan, a cine lens hero shot,
-  a glowing motion path, a waveform skyline, steam, a sunlit room with shallow focus, screen-in-screen, a
-  dimensional paper map, labels that follow a 3D camera, and a film finish.
-  See [the style library](3d-animator/references/styles.md).
-- **Three complete example films** you can render tonight:
-  - `desk-film`: the 21-second "No Blender. Just Claude" Short (15 shots).
-  - `sunlit-room`: the bright desk with the laptop that the film plays on.
-  - `paper-map`: a 3D paper-cut map of South Asia built from Natural Earth borders.
-- **Scripts** to build, preview stills, render in parallel, composite, write music in code and review every frame.
+---
 
-![Six of the styles](docs/styles.jpg)
+<table>
+<tr>
+<td width="38%" align="center">
+<img src="docs/demo.gif" alt="3D animation made by Claude in C++: camera, light, motion and sound shots from the No Blender Short" width="100%">
+<br><sub>Every frame of this Short is C++ that Claude wrote.</sub>
+</td>
+<td>
 
-## Install
+## Ask Claude for a 3D film. Get a 3D film.
 
-**Claude Code:** copy the `3d-animator` folder into `~/.claude/skills/` (or your project's `.claude/skills/`).
+Ask plain Claude for 3D and you get a flat, grey render. With this skill, Claude works like a
+**whole animation studio**: it writes the script, models the set, lights it, moves the camera,
+renders every frame, adds motion graphics, **composes the music in code** and checks every frame
+before it hands you the MP4.
+
+- 🎬 **Real 3D**: shadows, sunlight through blinds, depth of field, bloom, steam
+- 🧠 **Directed**: shots cut on the words of your voiceover
+- 📱 **Made for Shorts, Reels and TikTok** (9:16) and YouTube (16:9), 60 fps
+- 🎵 **Original music** synthesised in code, ducked under the narrator, -16 LUFS
+- 🔍 **Self-review**: frame-by-frame contact sheets, loudness and frame-count checks
+- 💻 **No Blender, no Unity, no GPU**: one C++ file and `ffmpeg`
+
+</td>
+</tr>
+</table>
+
+## ⚡ Install in 30 seconds
+
+**Claude Code** (Windows, macOS, Linux):
 
 ```bash
 git clone https://github.com/usmanmahfooz/claude-3d-animator
 cp -r claude-3d-animator/3d-animator ~/.claude/skills/
 ```
 
-**Claude.ai / Claude desktop:** zip the `3d-animator` folder and add it under *Settings → Capabilities → Skills*.
+**Claude.ai or the Claude desktop app:** zip the `3d-animator` folder and upload it under
+*Settings → Capabilities → Skills*.
 
-### Requirements
-
-- A C++20 compiler (`g++` 11+ or `clang++`). Windows: WinLibs MinGW (`winget install BrechtSanders.WinLibs.POSIX.UCRT`).
-- `ffmpeg`
-- Python 3 with `numpy`, `soundfile`, `Pillow` (for music and text assets)
-- Optional: Node 18+ and [HyperFrames](https://www.npmjs.com/package/hyperframes) for HTML motion-graphics overlays
-
-## Use it
-
-Ask Claude something like:
+Then just ask:
 
 ```text
-Use the 3d-animator skill. Make a 20-second 9:16 Short about my coffee brand:
-a dark kitchen, morning light through blinds, steam from the cup, the logo as
-3D letters on the counter at the end. Suggest three styles and recommend one.
+Use the 3d-animator skill. Make a 20-second 9:16 Short for my coffee brand:
+a dark kitchen, morning light through blinds, steam from the cup, and the
+logo as 3D letters on the counter at the end. Suggest three styles first.
 ```
 
-Claude will write the script, pick styles, build the scene, show you stills, render at 60 fps, add captions and
-music, review every frame and give you the MP4 plus the editable C++.
+<details>
+<summary><b>Requirements</b></summary>
 
-### Render the example yourself
+| Tool | Why | Get it |
+|---|---|---|
+| C++20 compiler | builds the scenes | `g++` 11+ / `clang++` · Windows: `winget install BrechtSanders.WinLibs.POSIX.UCRT` |
+| ffmpeg | encodes and composites | `winget install ffmpeg` · `brew install ffmpeg` · `apt install ffmpeg` |
+| Python 3 + `numpy soundfile Pillow` | music and text assets | `pip install numpy soundfile Pillow` |
+| Node 18+ *(optional)* | HTML motion-graphics overlays | [HyperFrames](https://www.npmjs.com/package/hyperframes) |
+
+</details>
+
+## 🎨 16 animation styles
+
+Every style is working, commented C++ in [`examples/`](3d-animator/examples). Mix them in one film.
+Full list with the functions behind each: [style library](3d-animator/references/styles.md).
+
+<table>
+<tr>
+<td align="center"><img src="docs/styles/blinds.jpg" alt="Golden blinds light 3D style"><br><b>Golden blinds</b><br><sub>warm sun cut into soft stripes</sub></td>
+<td align="center"><img src="docs/styles/flat.jpg" alt="Flat render before style"><br><b>Flat "before"</b><br><sub>the plain no-skill look</sub></td>
+<td align="center"><img src="docs/styles/wire.jpg" alt="Wireframe technical linework style"><br><b>Linework flash</b><br><sub>edges from normals and depth</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/styles/light.jpg" alt="Words written in light on a wall"><br><b>Words in light</b><br><sub>text projected through the blinds</sub></td>
+<td align="center"><img src="docs/styles/text3d.jpg" alt="Extruded 3D text animation"><br><b>Extruded 3D text</b><br><sub>letters lit like props</sub></td>
+<td align="center"><img src="docs/styles/crt.jpg" alt="Retro CRT terminal typing animation"><br><b>Retro CRT terminal</b><br><sub>bulged glass, typed code</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/styles/codewall.jpg" alt="Scrolling code wall with whip pan"><br><b>Code wall + whip</b><br><sub>the film's own source, scrolling</sub></td>
+<td align="center"><img src="docs/styles/lens.jpg" alt="Cinema lens hero shot"><br><b>Cine lens hero</b><br><sub>rim light and a warm glint</sub></td>
+<td align="center"><img src="docs/styles/motion.jpg" alt="Glowing camera motion path arc"><br><b>Motion path arc</b><br><sub>the camera path drawn in light</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/styles/waveform.jpg" alt="3D audio waveform bars"><br><b>Waveform skyline</b><br><sub>audio bars on the desk</sub></td>
+<td align="center"><img src="docs/styles/room.jpg" alt="Sunlit room with shallow depth of field"><br><b>Sunlit room</b><br><sub>leaf shadows, shallow focus</sub></td>
+<td align="center"><img src="docs/styles/cta.jpg" alt="3D call to action title"><br><b>3D call to action</b><br><sub>title standing in the key light</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/styles/map_rivers.jpg" alt="3D paper map with glowing rivers"><br><b>Dimensional paper map</b><br><sub>real borders, extruded paper</sub></td>
+<td align="center"><img src="docs/styles/map_arcs.jpg" alt="3D map with animated arcs and labels"><br><b>Map arcs + labels</b><br><sub>labels that follow the camera</sub></td>
+<td align="center"><img src="docs/styles/map_split.jpg" alt="3D map partition animation"><br><b>Map splits + recolour</b><br><sub>regions lift, flip and divide</sub></td>
+</tr>
+</table>
+
+<sub>Also included: <b>steam and haze</b>, <b>screen-in-screen</b> (any film mapped onto a laptop in another shot) and a <b>film finish</b> (tone curve, bloom, vignette, grain).</sub>
+
+## 🛠 How it works
+
+```mermaid
+flowchart LR
+    A[📝 Script + voice] --> B[🎨 Pick a style]
+    B --> C[🏗 Build scene in C++]
+    C --> D[📸 Prove key stills]
+    D --> E[🎞 Render 60 fps<br>on every core]
+    E --> F[✍️ Captions + motion graphics]
+    F --> G[🎵 Music in code<br>voice on top]
+    G --> H[🔍 Review every frame]
+    H --> I[✅ MP4 + editable C++]
+```
+
+| Step | What Claude does | Script |
+|---|---|---|
+| Script and timing | writes lines, gets word timestamps, places every cut on a word | [workflow](3d-animator/references/workflow.md) |
+| Scene | adapts the closest example: set, light, camera, timing | [engine notes](3d-animator/references/engine.md) |
+| Preview | renders stills at the key moments before any long render | `scripts/still.sh` |
+| Render | splits frames across CPU cores, 60 fps, near-lossless chunks | `scripts/render.sh` |
+| Text | 3D text in the world, captions and labels as a transparent overlay | [overlays](3d-animator/references/overlays.md) |
+| Sound | original score from code, ducked about 10 dB under the voice | `scripts/score.py` |
+| Delivery | composite, loudness to -16 LUFS, CRF 15 master + CRF 18 web | `scripts/compose.sh` |
+| Review | timestamped contact sheets, frame count, loudness | `scripts/review.sh` |
+
+## 🎞 Example films
+
+| Example | What it is | Render it |
+|---|---|---|
+| [`desk-film`](3d-animator/examples/desk-film) | the 21-second "No Blender. Just Claude" Short, 15 shots | `python gen_assets.py && bash ../../scripts/build.sh film.cpp` |
+| [`sunlit-room`](3d-animator/examples/sunlit-room) | the bright desk the film plays on, with screen corners for compositing | `bash ../../scripts/build.sh room.cpp` |
+| [`paper-map`](3d-animator/examples/paper-map) | a 3D paper-cut map of South Asia from Natural Earth borders | `bash ../../scripts/build.sh map.cpp` |
 
 ```bash
 cd 3d-animator/examples/desk-film
 python gen_assets.py
 bash ../../scripts/build.sh film.cpp
-bash ../../scripts/still.sh ./film 1152 720 60 sheet.jpg 0.8 11.0 17.5
-bash ../../scripts/render.sh ./film 1152 720 1290 60 12 film.mp4
+bash ../../scripts/still.sh ./film 1152 720 60 sheet.jpg 0.8 11.0 17.5     # check stills
+bash ../../scripts/render.sh ./film 1152 720 1290 60 12 film.mp4           # full film
 ```
 
-## Licence
+## ❓ FAQ
 
-MIT, see [LICENSE](LICENSE). The rendering engine is derived from
-[cpp-3d-styles](https://github.com/petergpt/cpp-3d-styles) by petergpt (MIT; notice kept in
-`3d-animator/engine/`). Map data from Natural Earth (public domain). Brand logos in the overlay example
-belong to their owners and are only shown as an example.
+<details>
+<summary><b>Can Claude really make 3D animation without Blender?</b></summary>
+
+Yes. Claude writes a C++ program that builds the 3D scene, lights it with a shadow map, moves the camera and
+writes every frame as pixels. `ffmpeg` turns the frames into an MP4. Nothing is drawn by hand and no 3D app is used.
+</details>
+
+<details>
+<summary><b>Do I need a GPU or a powerful PC?</b></summary>
+
+No. The renderer runs on the CPU and uses every core. The 21-second 1152×720 example film renders in about 10 minutes
+on a multi-core desktop CPU (14 parallel chunks); simpler shots are faster.
+</details>
+
+<details>
+<summary><b>Does it work with Claude Code, Claude.ai and the Claude desktop app?</b></summary>
+
+Yes. Claude Code reads it from `~/.claude/skills/`. In Claude.ai and the desktop app, upload the zipped
+`3d-animator` folder as a skill. Running the renders needs a computer with a C++ compiler and ffmpeg, which
+Claude Code and the desktop app's Code tab have.
+</details>
+
+<details>
+<summary><b>Can I make YouTube Shorts, Instagram Reels and TikToks with it?</b></summary>
+
+Yes. 9:16 at 1080×1920 and 60 fps is the default for Shorts, Reels and TikTok. Ask for 16:9 for YouTube.
+</details>
+
+<details>
+<summary><b>Where does the music come from?</b></summary>
+
+Claude writes it in code: electric piano, pads, bass and soft hats synthesised in Python with numpy, on a beat
+grid that lands on your key words. No samples, no copyrighted tracks.
+</details>
+
+<details>
+<summary><b>Can I use the videos commercially?</b></summary>
+
+Yes. The code is MIT licensed and the films you render are yours. Keep the licence notices when you share the code.
+</details>
+
+## 🙌 Credits
+
+- Made by **UsmanWithAi**: watch the films on [YouTube @UsmanWith-Ai](https://www.youtube.com/@UsmanWith-Ai)
+- Rendering engine derived from [cpp-3d-styles](https://github.com/petergpt/cpp-3d-styles) by petergpt (MIT,
+  notice kept in [`3d-animator/engine/`](3d-animator/engine))
+- Map data: [Natural Earth](https://www.naturalearthdata.com/) (public domain)
+- Brand logos in the overlay example belong to their owners and are shown only as an example
+
+<div align="center">
+
+**If this skill helped you, give it a ⭐ so more creators can find it.**
+
+<sub>Keywords: Claude skill · Claude Code skill · Anthropic · AI 3D animation · text to 3D video · C++ 3D renderer ·
+software rasterizer · procedural animation · motion graphics · Blender alternative · AI video generator ·
+YouTube Shorts · Instagram Reels · TikTok · explainer video · 3D map animation</sub>
+
+</div>
