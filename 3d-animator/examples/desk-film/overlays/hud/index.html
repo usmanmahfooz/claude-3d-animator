@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1152, height=720" />
+<title>3D film HUD (on the laptop screen)</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Inter"; src: url("assets/fonts/Inter.ttf") format("truetype"); font-weight: 100 900; }
+  @font-face { font-family: "GMono"; src: url("assets/fonts/GeistMono-400.woff") format("woff"); font-weight: 400; }
+  @font-face { font-family: "GMono"; src: url("assets/fonts/GeistMono-500.woff") format("woff"); font-weight: 500; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1152px; height: 720px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 1152px; height: 720px; overflow: hidden; background: transparent; }
+  .a { position: absolute; white-space: pre; }
+  .red { color: #F0503C; font-family: "GMono"; font-weight: 500; text-shadow: 0 0 18px rgba(240,80,60,.45); }
+  .lab { left: 72px; top: 58px; font-size: 60px; letter-spacing: .02em; }
+  .ask { left: 0; width: 1152px; text-align: center; font-family: "Inter"; font-weight: 800; color: #141414; letter-spacing: -.02em; font-size: 62px; line-height: 1.05; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="21.5" data-width="1152" data-height="720">
+  <div id="frm" class="a red" style="right:34px; top:26px; font-size:15px; font-weight:400; letter-spacing:.08em; background:rgba(240,80,60,.92); color:#fff; text-shadow:none; padding:3px 8px;"></div>
+  <div id="lab" class="a red lab"></div>
+  <div id="ask1" class="a ask" style="top:40px;">Ask Claude for 3D</div>
+  <div id="ask2" class="a ask" style="top:108px;">you get this.</div>
+  <div id="ease" class="a" style="font-family:GMono; font-size:19px; color:#fff; opacity:.9; left:560px; top:330px; text-shadow:0 0 10px rgba(255,255,255,.5);">EASE(.2,.8,.2,1)</div>
+  <div id="loc" class="a" style="left:0; width:1152px; text-align:center; top:40px;">
+    <div class="red" style="font-size:16px; font-weight:400; letter-spacing:.22em;">LINES OF CODE BY CLAUDE</div>
+    <div id="locn" class="red" style="font-size:72px; margin-top:6px; letter-spacing:.02em;">0</div>
+  </div>
+  <div id="hand" class="a red" style="left:0; width:1152px; text-align:center; bottom:10px; font-size:19px; font-weight:400; letter-spacing:.16em;">GITHUB  ·  @UsmanWith-Ai</div>
+</div>
+<script>
+(() => {
+  const DUR = 21.5, TOTAL = 807;
+  const $ = (id) => document.getElementById(id);
+  const tl = gsap.timeline({ paused: true });
+  const cl = (x) => Math.max(0, Math.min(1, x));
+  const io = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  const hsh = (a) => { const x = Math.sin(a * 127.1) * 43758.5453; return x - Math.floor(x); };
+  const typed = (s, t, a, cps) => s.slice(0, Math.max(0, Math.min(s.length, Math.floor((t - a) * cps))));
+  const vis = (e, on, op = 1) => { e.style.opacity = on ? op : 0; };
+  // shot cuts (same as film.cpp)
+  const CUT = [0, 1.35, 2.55, 4.40, 4.75, 6.30, 7.05, 9.65, 10.75, 11.60, 12.55, 13.60, 14.35, 15.65, 16.45, 99];
+  const shot = (t) => { let k = 0; while (t >= CUT[k + 1]) k++; return k; };
+  const LABELS = [[1.45, 2.55, "NOT BLENDER", 18], [9.72, 10.75, "CAMERA", 16], [10.82, 11.60, "LIGHT", 16], [11.62, 12.55, "MOTION", 16], [12.58, 13.60, "SOUND", 16]];
+  function update(t) {
+    const s = shot(t), flat = s === 4 || s === 5;
+    // frame counter (cinematic shots only)
+    const fon = !flat && s !== 3 && s < 14;
+    $("frm").textContent = "FRAME " + String(Math.floor(t * 60)).padStart(4, "0") + "  ·  PASS: FINAL";
+    vis($("frm"), fon);
+    // red chapter labels, typed on, glitch-out on NOT BLENDER
+    let txt = "", lo = 0;
+    for (const [a, b, s0, cps] of LABELS) if (t >= a && t < b) { txt = typed(s0, t, a, cps); lo = 1;
+      if (s0 === "NOT BLENDER" && t > 2.32) { const k = Math.floor((t - 2.32) * 40); txt = s0.slice(0, Math.max(0, s0.length - k)).split("").map((c, i) => (hsh(i + k * 7) > 0.8 ? "_" : c)).join(""); } }
+    const lab = $("lab"); lab.textContent = txt; vis(lab, lo);
+    const jit = t > 2.32 && t < 2.55 ? (hsh(Math.floor(t * 60)) - 0.5) * 14 : 0; lab.style.transform = `translateX(${jit}px)`;
+    // flat "ask Claude" titles
+    const a1 = $("ask1"), a2 = $("ask2");
+    vis(a1, flat && t >= 4.80); vis(a2, flat && t >= 6.46);
+    a1.style.transform = `translateY(${(1 - io(cl((t - 4.80) / 0.25))) * 14}px)`;
+    a2.style.transform = `translateY(${(1 - io(cl((t - 6.46) / 0.22))) * 14}px)`;
+    // ease label in the motion shot
+    const e = $("ease"); vis(e, s === 9 && t > 11.85, cl((t - 11.85) / 0.2) * 0.9); e.style.transform = `translate(${(t - 11.6) * 40}px, ${-(t - 11.6) * 22}px)`;
+    // lines-of-code counter
+    const L = $("loc"); const lon = t >= 13.62 && t < 15.62; vis(L, lon);
+    const p = cl((t - 13.62) / 1.9); $("locn").textContent = Math.round(TOTAL * (1 - Math.pow(1 - p, 2.2))).toLocaleString("en-US");
+    L.style.transform = `scale(${1 + 0.04 * Math.sin(t * 30) * (p < 1 ? 1 : 0) * 0.3})`;
+    // github handle line at the end
+    const h = $("hand"); vis(h, t >= 18.05, cl((t - 18.05) / 0.3)); h.textContent = typed("GITHUB  ·  @UsmanWith-Ai", t, 18.05, 40);
+  }
+  tl.to({}, { duration: DUR }, 0);
+  tl.eventCallback("onUpdate", () => update(tl.time()));
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+  tl.seek(0); update(0);
+})();
+</script>
+</body>
+</html>

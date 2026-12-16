@@ -1,0 +1,15 @@
+*.exe
+3d-animator/examples/desk-film/film
+3d-animator/examples/sunlit-room/room
+3d-animator/examples/paper-map/map
+*.pgm
+*.mp4
+*.mov
+*.wav
+chunks/
+review/
+test/
+snaps/
+node_modules/
+assets/gsap.min.js
+assets/fonts/
