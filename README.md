@@ -29,7 +29,7 @@ Made by **UsmanWithAi** · YouTube [@UsmanWith-Ai](https://www.youtube.com/@Usma
 **Claude Code:** copy the `3d-animator` folder into `~/.claude/skills/` (or your project's `.claude/skills/`).
 
 ```bash
-git clone https://github.com/<your-account>/claude-3d-animator
+git clone https://github.com/usmanmahfooz/claude-3d-animator
 cp -r claude-3d-animator/3d-animator ~/.claude/skills/
 ```
 
