@@ -1,6 +1,6 @@
 ---
 name: 3d-animator
-description: Turn Claude into a 3D animator. Write, light, animate and render original 3D films in plain C++ (no Blender, no game engine), add motion-graphics text, score them with music written in code, and review every frame before delivery. Use when the user asks for a 3D animation, 3D explainer, 3D map, product or desk scene, Reel/Short/TikTok with 3D, or any "make it in code" film.
+description: Turn Claude into a 3D animator. Write, light, animate and render original 3D films in plain C++ (no Blender, no game engine), add motion-graphics text, score them with music written in code, and review every frame before delivery. Includes 30 animation styles, from cel shading, claymation and watercolour to pixel art, low-poly, neon streets and LiDAR. Use when the user asks for a 3D animation, 3D explainer, 3D map, product or desk scene, Reel/Short/TikTok with 3D, or any "make it in code" film.
 ---
 
 # 3D Animator
@@ -13,8 +13,10 @@ frame is reproducible and any beat can be changed without touching the rest.
 1. **Story and timing.** Write the script first. If there is a voiceover, generate it, then get word timings
    (Whisper with word timestamps). Every cut, label and accent is placed on those times. See
    [workflow](references/workflow.md).
-2. **Pick a look.** Choose from the [style library](references/styles.md) (suggest up to three, recommend one).
-   Each style names the example and the functions that make it.
+2. **Pick a look.** Choose from 30 styles (suggest up to three, recommend one). Styles 1-16 live in the examples
+   ([styles](references/styles.md)); styles 17-30 are complete scenes in `library/` ([library](references/library.md)):
+   cel shading, claymation, watercolour, pop-up paper, linocut, risograph, pixel art, low-poly, mesh gradient,
+   tilt-shift, wet streets at night, searchlight in fog, caustics and LiDAR. `scripts/library.sh <n>` renders one.
 3. **Build the scene.** Copy the closest example into a new folder and adapt it. The engine is
    [`engine/stage.hpp`](engine/stage.hpp); its API is in [engine notes](references/engine.md). Z is up and the floor
    is an analytic plane at z = 0.
@@ -53,4 +55,7 @@ python gen_assets.py                     # text atlas + 3D text masks
 bash ../../scripts/build.sh film.cpp     # -> film(.exe)
 bash ../../scripts/still.sh ./film 1152 720 60 sheet.jpg 0.6 3.0 10.0 18.5
 bash ../../scripts/render.sh ./film 1152 720 1290 60 12 film.mp4
+
+bash scripts/library.sh 27 still.png     # (from the skill folder) poster frame of style 27, wet streets
+bash scripts/library.sh 27               # its 6-second reference clip
 ```

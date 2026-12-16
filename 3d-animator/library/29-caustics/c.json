@@ -1,0 +1,10 @@
+{
+  "style": "Ripple caustics",
+  "title": "Trouble at the Other Focus",
+  "action": "A plunger hits one focus of an oval pool and the reflected ripples tip a sailor duck into the water at the other.",
+  "mechanism": "Propagate a damped wave with a reflecting rim. Bend parallel rays through the slopes and add their footprints on the pool floor to draw warm folds of light.",
+  "risk": "The rim can leak energy, weakening the reflected rings before they cross under the bill.",
+  "poster": 65,
+  "control": "STUDY_CONTROL=1 spreads the same light evenly across the diffuser while preserving wave reflections, splashes and motion.",
+  "transfer": "Throw the turbulence of a fountain onto the vaulted ceiling of a tiled bath."
+}

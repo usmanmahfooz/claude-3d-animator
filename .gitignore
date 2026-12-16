@@ -13,3 +13,7 @@ snaps/
 node_modules/
 assets/gsap.min.js
 assets/fonts/
+
+# compiled library styles
+3d-animator/library/*/render
+3d-animator/library/*/render.exe

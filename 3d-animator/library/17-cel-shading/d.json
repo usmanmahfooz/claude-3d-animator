@@ -1,0 +1,10 @@
+{
+  "style": "Cel shading",
+  "title": "Fourth Position",
+  "action": "A duellist retreats from a scarlet opponent, shedding three blue echoes that pass the parry back to her and wrench her foil free.",
+  "mechanism": "Track a curved visor through a window shadow. Cut the combined light into three values, ink depth edges and stagger the reflections across the four turning guards.",
+  "risk": "Keep the first shadow moving over both visor and shoulder. Fold the plumes clear of the blades as the parry travels.",
+  "poster": 54,
+  "control": "STUDY_CONTROL=1 restores smooth diffuse light, continuous glints and uninked silhouettes on the same geometry.",
+  "transfer": "Racing dinghies heel together when a gust crosses the lagoon."
+}

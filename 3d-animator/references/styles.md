@@ -1,5 +1,9 @@
 # Style library
 
+Styles 1-16 are below. Styles 17-30 (cel shading, claymation, watercolour, pop-up paper, linocut, risograph,
+pixel art, low-poly, mesh gradient, tilt-shift, wet streets, searchlight in fog, caustics, LiDAR) are complete
+scenes in `library/`: see [library.md](library.md).
+
 Every style below is working code in `examples/`. To use one, copy the example and keep the named functions.
 Mix styles freely: most shots in a film use two or three of them at once.
 

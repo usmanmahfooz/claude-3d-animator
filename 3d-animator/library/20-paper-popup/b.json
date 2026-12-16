@@ -1,0 +1,10 @@
+{
+  "style": "Dimensional paper animation",
+  "title": "Spring Litter",
+  "action": "A sow nudges a concertina in the trough and the last piglet somersaults onto her snout.",
+  "mechanism": "Overlap curved paper gores on the heads and crease the ears into peaked flaps. Solve the height of each ridge from a fixed sheet span as the accordion expands.",
+  "risk": "The lower pleats can obscure a piglet just before it springs clear of the rim.",
+  "poster": 66,
+  "control": "STUDY_CONTROL=1 turns the panels into continuous skin, rounds the ears and smooths the pleats.",
+  "transfer": "Fold a crowded night market into a pop-up atlas, then open the stalls in sequence."
+}
