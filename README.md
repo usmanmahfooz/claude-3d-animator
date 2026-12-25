@@ -2,7 +2,7 @@
 
 <img src="docs/banner.jpg" alt="Claude 3D Animator: a Claude skill that makes 3D animation and 3D videos in plain C++, no Blender" width="100%">
 
-# Claude 3D Animator
+# Claude 3D Animator: AI 3D Animation in C++
 
 ### The Claude skill that turns Claude into a 3D animator. Text to 3D video in plain C++. No Blender.
 
@@ -47,6 +47,11 @@ before it hands you the MP4.
 
 ## Install in 30 seconds
 
+**[Download the ready-to-install 3D Animator skill ZIP (v0.1.0)](https://github.com/usmanmahfooz/claude-3d-animator/raw/refs/heads/main/docs/claude-3d-animator-v0.1.0.zip)**
+
+The archive contains the `3d-animator/` skill directory, including its C++ engine, styles, workflow references, example scenes, scripts and license notices. Extract it for a local skills directory, or use the upload flow supported by your Claude client. The archive was integrity-checked and the sunlit-room C++ example was compiled and rendered with FFmpeg on Linux.
+
+
 **Claude Code** (Windows, macOS, Linux):
 
 ```bash
@@ -87,7 +92,7 @@ Commented examples in [`examples/`](3d-animator/examples), with the functions be
 [style guide](3d-animator/references/styles.md).
 
 <table>
-<tr><td align="center" width="25%"><img src="docs/styles/blinds.jpg" alt="Golden blinds 3D animation style made in C++"><br><b>1. Golden blinds</b><br><sub>warm sun cut into soft stripes</sub></td><td align="center" width="25%"><img src="docs/styles/flat.jpg" alt="Flat "before" 3D animation style made in C++"><br><b>2. Flat "before"</b><br><sub>the plain no-skill look</sub></td><td align="center" width="25%"><img src="docs/styles/wire.jpg" alt="Technical linework 3D animation style made in C++"><br><b>3. Technical linework</b><br><sub>edges from normals and depth</sub></td><td align="center" width="25%"><img src="docs/styles/light.jpg" alt="Words in light 3D animation style made in C++"><br><b>4. Words in light</b><br><sub>text projected through the blinds</sub></td></tr>
+<tr><td align="center" width="25%"><img src="docs/styles/blinds.jpg" alt="Golden blinds 3D animation style made in C++"><br><b>1. Golden blinds</b><br><sub>warm sun cut into soft stripes</sub></td><td align="center" width="25%"><img src="docs/styles/flat.jpg" alt="Flat before-render 3D animation style made in C++"><br><b>2. Flat "before"</b><br><sub>the plain no-skill look</sub></td><td align="center" width="25%"><img src="docs/styles/wire.jpg" alt="Technical linework 3D animation style made in C++"><br><b>3. Technical linework</b><br><sub>edges from normals and depth</sub></td><td align="center" width="25%"><img src="docs/styles/light.jpg" alt="Words in light 3D animation style made in C++"><br><b>4. Words in light</b><br><sub>text projected through the blinds</sub></td></tr>
 <tr><td align="center" width="25%"><img src="docs/styles/text3d.jpg" alt="Extruded 3D lettering 3D animation style made in C++"><br><b>5. Extruded 3D lettering</b><br><sub>letters lit like props</sub></td><td align="center" width="25%"><img src="docs/styles/crt.jpg" alt="Retro CRT terminal 3D animation style made in C++"><br><b>6. Retro CRT terminal</b><br><sub>bulged glass, typed code</sub></td><td align="center" width="25%"><img src="docs/styles/codewall.jpg" alt="Code wall and whip 3D animation style made in C++"><br><b>7. Code wall and whip</b><br><sub>the film's own source, scrolling</sub></td><td align="center" width="25%"><img src="docs/styles/lens.jpg" alt="Cine lens hero 3D animation style made in C++"><br><b>8. Cine lens hero</b><br><sub>rim light and a warm glint</sub></td></tr>
 <tr><td align="center" width="25%"><img src="docs/styles/motion.jpg" alt="Motion path arc 3D animation style made in C++"><br><b>9. Motion path arc</b><br><sub>the camera path drawn in light</sub></td><td align="center" width="25%"><img src="docs/styles/waveform.jpg" alt="Waveform skyline 3D animation style made in C++"><br><b>10. Waveform skyline</b><br><sub>audio bars on the desk</sub></td><td align="center" width="25%"><img src="docs/styles/steam.jpg" alt="Steam and haze 3D animation style made in C++"><br><b>11. Steam and haze</b><br><sub>soft steam against depth</sub></td><td align="center" width="25%"><img src="docs/styles/room.jpg" alt="Sunlit room 3D animation style made in C++"><br><b>12. Sunlit room</b><br><sub>leaf shadows, shallow focus</sub></td></tr>
 <tr><td align="center" width="25%"><img src="docs/styles/screen.jpg" alt="Screen in screen 3D animation style made in C++"><br><b>13. Screen in screen</b><br><sub>a film mapped onto a laptop</sub></td><td align="center" width="25%"><img src="docs/styles/map_rivers.jpg" alt="Dimensional paper map 3D animation style made in C++"><br><b>14. Dimensional paper map</b><br><sub>real borders, extruded paper</sub></td><td align="center" width="25%"><img src="docs/styles/map_arcs.jpg" alt="Labels that follow the camera 3D animation style made in C++"><br><b>15. Labels that follow the camera</b><br><sub>pinned to places in 3D</sub></td><td align="center" width="25%"><img src="docs/styles/finish.jpg" alt="Film finish 3D animation style made in C++"><br><b>16. Film finish</b><br><sub>tone curve, bloom, grain</sub></td></tr>
