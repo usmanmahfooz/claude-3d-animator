@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.jpg" alt="Claude 3D Animator: a Claude skill that makes 3D animation and 3D videos in plain C++, no Blender" width="100%">
+<img src="docs/banner-3d.gif" alt="Animated 3D Claude 3D Animator banner with cinematic camera, wireframe animation model and genuine Claude Spark" width="100%">
 
 # Claude 3D Animator: AI 3D Animation in C++
 
