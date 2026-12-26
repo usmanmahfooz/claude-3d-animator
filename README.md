@@ -88,15 +88,23 @@ bash run.sh
 The archive contains the `3d-animator/` skill directory, including its C++ engine, styles, workflow references, example scenes, scripts, all 630 extended style recipes and license notices. The extended C++ source is installed separately with one command. Extract it for a local skills directory, or use the upload flow supported by your Claude client. The archive was integrity-checked and the sunlit-room C++ example was compiled and rendered with FFmpeg on Linux.
 
 
-**Claude Code** (Windows, macOS, Linux):
+**Claude Code** (macOS and Linux):
 
 ```bash
 git clone https://github.com/usmanmahfooz/claude-3d-animator
+mkdir -p ~/.claude/skills
 cp -r claude-3d-animator/3d-animator ~/.claude/skills/
 ```
 
-**Claude.ai or the Claude desktop app:** zip the `3d-animator` folder and upload it under
-*Settings → Capabilities → Skills*.
+**Claude Code** (Windows PowerShell):
+
+```powershell
+git clone https://github.com/usmanmahfooz/claude-3d-animator
+New-Item -ItemType Directory -Force "$HOME\.claude\skills"
+Copy-Item -Recurse -Force ".\claude-3d-animator\3d-animator" "$HOME\.claude\skills\"
+```
+
+**Claude.ai or the Claude desktop app:** Open **Plugins** in the sidebar, click **Add**, then **Upload plugin**, and choose the ZIP. If your sidebar says **Customize**, open **Skills**, click **+**, then **Create skill**, then **Upload a skill**. See the [Claude Help Center](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
 Then just ask:
 
