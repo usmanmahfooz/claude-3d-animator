@@ -1,6 +1,6 @@
 # Visual style atlas
 
-[Back to Claude 3D Animator](../README.md) · [Searchable index of all 630 styles](../3d-animator/styles-catalog/CATALOG.md) · [Installation and extraction guide](../3d-animator/references/style-catalog.md) · [Animated previews (234/630)](animated-previews/README.md)
+[Back to Claude 3D Animator](../README.md) · [Searchable index of all 630 styles](../3d-animator/styles-catalog/CATALOG.md) · [Installation and extraction guide](../3d-animator/references/style-catalog.md) · [Animated previews (318/630)](animated-previews/README.md)
 
 All 630 numbered reference looks, presented as seven visual contact sheets. Open a sheet for its full-resolution image. Use the numeric ID to inspect the recipe and extract its complete C++ project. The 30 built-in styles use their own numbering.
 
