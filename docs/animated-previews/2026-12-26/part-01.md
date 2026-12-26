@@ -4,6 +4,12 @@
 
 Each tile is an actual two-second silent C++ rendering, sampled at eight frames per second. All style numbers are the extended catalog IDs.
 
+### 001 Chased brass marquetry / 032 Limewash automata / 042 Prismatic lantern glass / 055 Wind-cut salt relief
+
+<img src="sheet-01.gif" alt="Animated C++ previews: 001 Chased brass marquetry / 032 Limewash automata / 042 Prismatic lantern glass / 055 Wind-cut salt relief" width="90%">
+
+Styles: 001, 032, 042, 055 · [Find or extract the source](../../../3d-animator/references/style-catalog.md)
+
 ### 002 Pulled amber / 031 Marbled crema / 046 Sunlit cells / 056 Sugar and flame
 
 <img src="sheet-02.gif" alt="Animated C++ previews: 002 Pulled amber / 031 Marbled crema / 046 Sunlit cells / 056 Sugar and flame" width="90%">

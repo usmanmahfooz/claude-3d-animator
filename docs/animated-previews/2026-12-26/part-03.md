@@ -16,4 +16,10 @@ Styles: 007, 020, 034, 052 · [Find or extract the source](../../../3d-animator/
 
 Styles: 008, 017, 036, 064 · [Find or extract the source](../../../3d-animator/references/style-catalog.md)
 
+### 009 Cathedral flash glass / 026 Marble tesserae / 039 Gilded flower porcelain / 057 Piped gingerbread
+
+<img src="sheet-09.gif" alt="Animated C++ previews: 009 Cathedral flash glass / 026 Marble tesserae / 039 Gilded flower porcelain / 057 Piped gingerbread" width="90%">
+
+Styles: 009, 026, 039, 057 · [Find or extract the source](../../../3d-animator/references/style-catalog.md)
+
 Reference C++ studies are MIT-licensed: [notice](../LICENSE).

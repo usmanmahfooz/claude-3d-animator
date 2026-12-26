@@ -16,4 +16,10 @@ Styles: 004, 019, 029, 037 · [Find or extract the source](../../../3d-animator/
 
 Styles: 005, 018, 053, 065 · [Find or extract the source](../../../3d-animator/references/style-catalog.md)
 
+### 006 Orbital backlight / 025 Solar flux filaments / 038 Airbrushed railway poster / 066 Occultation plate
+
+<img src="sheet-06.gif" alt="Animated C++ previews: 006 Orbital backlight / 025 Solar flux filaments / 038 Airbrushed railway poster / 066 Occultation plate" width="90%">
+
+Styles: 006, 025, 038, 066 · [Find or extract the source](../../../3d-animator/references/style-catalog.md)
+
 Reference C++ studies are MIT-licensed: [notice](../LICENSE).
