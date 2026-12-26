@@ -5,7 +5,7 @@
  'use strict';
  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
  const canvas=$('#atlas-canvas'),ctx=canvas.getContext('2d',{alpha:true}),stage=$('#atlas-stage');
- const prefers=matchMedia('(prefers-reduced-motion: reduce)');
+ const prefers=matchMedia('(prefers-reduced-motion: reduce)'),coarsePointer=matchMedia('(pointer: coarse)');
  const atlas=new Image();atlas.fetchPriority='high';atlas.src='gallery/quick-atlas.webp';
  const groupsMap={Cinematography:'Cinematic',Architecture:'Cinematic',Atmosphere:'Cinematic',Materials:'Handcrafted',Textile:'Handcrafted',Paper:'Handcrafted',Print:'Drawing & print',Optics:'Light & glass',Graphics:'Graphic design',Nature:'Naturalistic',Painting:'Painterly',Science:'Scientific imaging',Puppetry:'Puppets & models',Sculpture:'Sculpture & relief',Surrealism:'Surreal'};
  // The source stills are the original 544x306 MIT-licensed reference frames,
@@ -53,8 +53,8 @@
  }
  function invalidate(){dirty=true;if(!raf&&mode==='immersive'&&!document.hidden)raf=requestAnimationFrame(frame)}
  function resize(){const rect=canvas.getBoundingClientRect();if(rect.width<1||rect.height<1)return;w=rect.width;h=rect.height;dpr=Math.max(1,Math.min(2.75,window.devicePixelRatio||1,Math.sqrt(4500000/(w*h))));canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);invalidate()}
- new ResizeObserver(resize).observe(stage);
- function rectPath(x,y,bw,bh,round){ctx.beginPath();ctx.roundRect(x,y,bw,bh,round)}
+ if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
+ function rectPath(x,y,bw,bh,round){ctx.beginPath();if(typeof ctx.roundRect==='function'){ctx.roundRect(x,y,bw,bh,round);return}const r=Math.min(round,bw/2,bh/2);ctx.moveTo(x+r,y);ctx.arcTo(x+bw,y,x+bw,y+bh,r);ctx.arcTo(x+bw,y+bh,x,y+bh,r);ctx.arcTo(x,y+bh,x,y,r);ctx.arcTo(x,y,x+bw,y,r);ctx.closePath()}
  function thumb(row,x,y,bw,bh,alpha=1,circle=false,angle=0){
    if(x+bw/2<0||x-bw/2>w||y+bh/2<0||y-bh/2>h)return;
    ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=alpha;
@@ -113,8 +113,8 @@
    if(!filtered.length){ctx.fillStyle='#ddd5c5';ctx.font='16px system-ui';ctx.textAlign='center';ctx.fillText(active==='saved'?'No saved styles yet':'No matching styles',w/2,h/2);return}
    if(view==='globe')globe();else cluster();pumpLOD();
  }
- function frame(now){raf=0;if(mode!=='immersive'||document.hidden||!visible||$('#detail').open)return;const dt=Math.min(50,now-(last||now));if(running&&!drag&&view==='globe'){yaw+=dt*.00009/Math.max(1,zoom*zoom);dirty=true}if(running&&view!=='globe'){t+=dt;dirty=true}
-   if(dirty&&(now-last>28||!running)){draw();dirty=false;last=now}
+ function frame(now){raf=0;if(mode!=='immersive'||document.hidden||!visible||$('#detail').open)return;const dt=Math.min(100,now-(last||now));if(running&&!drag&&view==='globe'){yaw+=dt*.00009/Math.max(1,zoom*zoom);dirty=true}if(running&&view!=='globe'){t+=dt;dirty=true}
+   if(dirty&&(now-last>(coarsePointer.matches?42:28)||!running)){draw();dirty=false;last=now}
    if(running||dirty)raf=requestAnimationFrame(frame)
  }
  function hitAt(x,y){for(let i=hit.length-1;i>=0;i--){const a=hit[i],dx=x-a.x,dy=y-a.y;if(a.circle?dx*dx+dy*dy<=(a.w/2)**2:Math.abs(dx)<=a.w/2+2&&Math.abs(dy)<=a.h/2+2)return a.row}return null}
@@ -171,7 +171,7 @@
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)invalidate()});
  $('#detail').addEventListener('close',()=>{if(mode==='immersive'){invalidate();if(searchReturn!==null){const id=searchReturn;searchReturn=null;openSearch();$('#atlas-search-results [data-result-id="'+id+'"]')?.focus({preventScroll:true})}}});
  atlas.onload=()=>{loaded=true;$('#atlas-loader').hidden=true;invalidate()};if(atlas.complete&&atlas.naturalWidth){loaded=true;$('#atlas-loader').hidden=true}
- atlas.onerror=()=>{$('#atlas-loader').textContent='Visual thumbnails unavailable. Search or use Grid to browse.'};
+ atlas.onerror=()=>{const loader=$('#atlas-loader');loader.hidden=false;const msg=loader.querySelector('span:nth-child(2)');if(msg)msg.textContent='Visual thumbnails unavailable.';};
  function loadIndex(){indexFailed=false;renderSearch();indexPromise=fetch('gallery/quick-index.json',{priority:'low'}).then(r=>{if(!r.ok)throw Error('Index unavailable');return r.json()}).then(data=>{if(data.length!==630)throw Error('Invalid index');rows=data;indexed=true;update()}).catch(e=>{indexFailed=true;renderSearch();console.error(e)});return indexPromise}
  loadIndex();
  fetch('animated-previews/manifest.json',{cache:'no-cache',priority:'low'}).then(r=>r.ok?r.json():null).then(data=>{if(data?.previews){manifest=data.previews;update()}}).catch(()=>{});
