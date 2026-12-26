@@ -6,6 +6,8 @@
 
 **An AI-powered, code-first 3D animation studio.**
 
+Created by [Usman Mahfooz (UsmanWithAi)](https://usmanmahfooz.github.io/#about), AI video creator and Claude skill developer from Pakistan.
+
 Create cinematic 3D films, product visualizations, motion graphics and short-form videos with Claude and plain C++20. No Blender or dedicated GPU required.
 
 [![Download skill](https://img.shields.io/badge/Download-v0.2.0-D97757?style=for-the-badge)](https://github.com/usmanmahfooz/claude-3d-animator/raw/refs/heads/main/docs/claude-3d-animator-v0.2.0.zip)
