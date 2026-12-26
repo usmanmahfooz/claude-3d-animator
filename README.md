@@ -35,7 +35,7 @@ before it hands you the MP4.
 
 - **Real 3D**: shadows, sunlight through blinds, depth of field, bloom, steam
 - **30 built-in styles**: cel shading, claymation, watercolour, pixel art, low-poly, neon streets, LiDAR and more
-- **630-style extended catalog**: browse every PeterGPT recipe offline, install the pinned editable C++ source, and adapt individual studies to your story
+- **630-style extended catalog**: browse every style recipe offline, install the pinned editable C++ source, and adapt individual studies to your story
 - **Directed**: shots cut on the words of your voiceover
 - **Made for Shorts, Reels and TikTok** (9:16) and YouTube (16:9), 60 fps
 - **Original music** synthesised in code, ducked under the narrator, -16 LUFS
@@ -85,7 +85,7 @@ logo as 3D letters on the counter at the end. Suggest three styles first.
 
 ## 630-style catalog
 
-The complete **PeterGPT C++ 3D Styles** catalog is now integrated as an optional extension. All 630 original recipes are included in the skill for offline browsing; the corresponding editable C++ source and reference stills are installed at a pinned revision on demand. It includes 16 alternate-subject builds where available. The 30 built-in styles remain available and some overlap with this catalog.
+The **extended C++ animation catalog** is integrated as an optional, MIT-licensed upstream library. All 630 original recipes are included in the skill for offline browsing; the corresponding editable C++ source and reference stills are installed at a pinned revision on demand. It includes 16 alternate-subject builds where available. The 30 built-in styles remain available and some overlap with this catalog.
 
 [Browse all 630 styles](3d-animator/styles-catalog/CATALOG.md) · [Watch the upstream animation gallery](https://cpp-3d-styles.petergostev.chatgpt.site/) · [Installation and rendering guide](3d-animator/references/style-catalog.md)
 
@@ -224,11 +224,10 @@ grid that lands on your key words. No samples, no copyrighted tracks.
 Yes. The code is MIT licensed and the films you render are yours. Keep the licence notices when you share the code.
 </details>
 
-## Credits
+## About the project
 
-- Made by **UsmanWithAi**: watch the films on [YouTube @UsmanWith-Ai](https://www.youtube.com/@UsmanWith-Ai)
-- Rendering engine and library styles 17-30 from [cpp-3d-styles](https://github.com/petergpt/cpp-3d-styles) by
-  petergpt (MIT, notice kept in [`3d-animator/engine/`](3d-animator/engine)); all 630 catalog recipes and optional extended C++ source likewise come from PeterGPT and contributors ([catalog license](3d-animator/styles-catalog/LICENSE)).
+- Developed and maintained by **UsmanWithAi**: watch the films on [YouTube @UsmanWith-Ai](https://www.youtube.com/@UsmanWith-Ai)
+- Third-party MIT-licensed engine and style library: [engine license](3d-animator/engine/LICENSE_cpp-3d-styles.txt) · [catalog license](3d-animator/styles-catalog/LICENSE) · [upstream source details](3d-animator/references/style-catalog.md).
 - Map data: [Natural Earth](https://www.naturalearthdata.com/) (public domain)
 - Brand logos in the overlay example belong to their owners and are shown only as an example
 
