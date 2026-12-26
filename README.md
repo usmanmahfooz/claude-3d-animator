@@ -53,7 +53,7 @@ From realistic cinematography to handcrafted materials, anime, sci-fi, product f
 
 **[Browse all 630 reference stills](docs/style-atlas.md)**
 
-**[Animated previews (413/630)](docs/animated-previews/README.md)**
+**[Animated previews (515/630)](docs/animated-previews/README.md)**
 
 [Searchable style index](3d-animator/styles-catalog/CATALOG.md) · [Install and extract editable C++](3d-animator/references/style-catalog.md) · [Interactive animation gallery](https://usmanmahfooz.github.io/claude-3d-animator/)
 
