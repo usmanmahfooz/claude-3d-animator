@@ -6,6 +6,8 @@
 
 Each animated sheet shows up to four independently rendered C++ motion studies. Style IDs and names appear on every tile. The animated catalog is growing in daily batches; static reference stills are a separate gallery.
 
+**[Higher-resolution motion previews (24/630)](hd/README.md)** · Native 640 × 360 C++ renderings, played on demand.
+
 ## Showcase
 
 | Style 503 / Wet streets at night | Style 630 / Liquid motion graphics |
