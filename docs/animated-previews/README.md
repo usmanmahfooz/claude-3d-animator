@@ -4,9 +4,9 @@
 
 [Back to Claude 3D Animator](../../README.md) · [All 630 reference stills](../style-atlas.md) · [Searchable style catalog](../../3d-animator/styles-catalog/CATALOG.md)
 
-Each animated sheet shows up to four independently rendered C++ motion studies. Style IDs and names appear on every tile. Every numbered style now has verified motion. Native higher-resolution upgrades continue separately; static reference stills are a separate gallery.
+Each animated sheet shows up to four independently rendered C++ motion studies. Style IDs and names appear on every tile. Every numbered style now has verified motion. Native higher-resolution upgrades continue separately; static reference stills are a separate gallery. · Native 640 × 360 C++ renderings, played on demand.
 
-**[Higher-resolution motion previews (451/630)](hd/README.md)** · Native 640 × 360 C++ renderings, played on demand.
+**[Higher-resolution motion previews (554/630)](hd/README.md)** · Native 640 × 360 C++ renderings, played on demand.
 
 ## Showcase
 
