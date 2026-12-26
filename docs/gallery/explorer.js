@@ -138,6 +138,7 @@
  atlas.onerror=()=>{$('#atlas-loader').textContent='Visual thumbnails unavailable. Search or use Grid to browse.'};
  indexPromise=fetch('gallery/quick-index.json',{priority:'low'}).then(r=>{if(!r.ok)throw Error('Index unavailable');return r.json()}).then(data=>{if(data.length!==630)throw Error('Invalid index');rows=data;indexed=true;update()}).catch(e=>console.error(e));
  fetch('animated-previews/manifest.json',{cache:'no-cache',priority:'low'}).then(r=>r.ok?r.json():null).then(data=>{if(data?.previews){manifest=data.previews;update()}}).catch(()=>{});
- let hash=location.hash.match(/^#style-(\d+)$/);if(hash){openStyle([Number(hash[1])])}else if(location.hash==='#explore')setMode('grid');else if(location.hash==='#studio')setMode('studio');
+ function handleLocation(){const hash=location.hash.match(/^#style-(\d+)$/);if(hash&&Number(hash[1])>=1&&Number(hash[1])<=630){openStyle([Number(hash[1])])}else if(location.hash==='#explore'&&mode!=='studio')setMode('grid');else if(location.hash==='#studio')setMode('studio');else if(!location.hash&&mode!=='immersive')setMode('immersive')}
+ window.addEventListener('hashchange',handleLocation);handleLocation();
  update();resize();
 })();
