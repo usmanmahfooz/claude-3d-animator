@@ -55,7 +55,7 @@ From realistic cinematography to handcrafted materials, anime, sci-fi, product f
 
 **[Animated previews (66/630)](docs/animated-previews/README.md)**
 
-[Searchable style index](3d-animator/styles-catalog/CATALOG.md) · [Install and extract editable C++](3d-animator/references/style-catalog.md) · [Original animation gallery](https://cpp-3d-styles.petergostev.chatgpt.site/)
+[Searchable style index](3d-animator/styles-catalog/CATALOG.md) · [Install and extract editable C++](3d-animator/references/style-catalog.md) · [Interactive animation gallery](https://usmanmahfooz.github.io/claude-3d-animator/)
 
 </div>
 

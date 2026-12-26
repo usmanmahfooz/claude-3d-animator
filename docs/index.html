@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101319"><meta name="description" content="Explore 630 visual styles for code-driven 3D animation. Search cinematic looks, preview real C++ animations, copy recipes, and build your own films with Claude.">
+<meta property="og:title" content="Claude 3D Animator | Style Atlas"><meta property="og:description" content="630 searchable creative styles, real C++ motion studies, and editable recipes.">
+<title>Style Atlas | Claude 3D Animator</title>
+<link rel="icon" type="image/svg+xml" href="gallery/mark.svg"><link rel="stylesheet" href="gallery/style.css">
+<link rel="preload" href="gallery/catalog.json" as="fetch" crossorigin="anonymous">
+<script src="gallery/app.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="./" aria-label="Claude 3D Animator home"><img src="gallery/mark.svg" width="42" height="42" alt=""><span><strong>CLAUDE<span class="brand-accent"> / 3D</span></strong><small>ANIMATOR BY USMANWITHAI</small></span></a>
+  <nav aria-label="Main navigation"><a class="nav-active" href="#explore">Explore</a><button id="nav-saved" type="button">Saved <span class="tiny-count" id="saved-count">0</span></button><a class="github-link" href="https://github.com/usmanmahfooz/claude-3d-animator">GitHub <span aria-hidden="true">↗</span></a><a class="nav-install" href="https://github.com/usmanmahfooz/claude-3d-animator#install-in-30-seconds">Install skill <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-content">
+      <div class="eyebrow"><span class="signal"></span> THE C++ MOTION LIBRARY</div>
+      <h1 id="hero-title">Every style.<br><span>Endless stories.</span></h1>
+      <p>Find a visual language for your next film. Discover real C++ animation studies, inspect their recipes, and adapt them into your own 3D worlds.</p>
+      <div class="hero-actions"><a class="primary" href="#explore">Explore styles <span aria-hidden="true">↓</span></a><a class="secondary" href="https://github.com/usmanmahfooz/claude-3d-animator#install-in-30-seconds">Get the skill <span aria-hidden="true">↗</span></a></div>
+      <div class="stats" aria-label="Library statistics">
+        <div><strong id="total-stat">630</strong><span>Style recipes</span></div><div><strong id="motion-stat">…</strong><span>Animated previews</span></div><div><strong>30</strong><span>Built-in looks</span></div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="hero-frame"><img src="atlas/study-503.gif" alt="Animated C++ rendering of a tram crossing a rain-soaked neon street" width="384" height="216"><div class="hero-frame-caption"><span><i></i> LIVE MOTION STUDY</span><span>503 / WET STREETS AT NIGHT</span></div></div>
+      <div class="hero-float"><img src="atlas/study-630.gif" alt="C++ liquid motion graphics" width="384" height="216"><div>630 / LIQUID MOTION</div></div>
+      <div class="hero-note"><span>CPU RENDERED</span><span>C++20 / NO BLENDER</span></div>
+    </div>
+  </section>
+  <section class="library" id="explore" aria-labelledby="library-title">
+    <div class="section-title"><div><div class="eyebrow">VISUAL ATLAS / BROWSE</div><h2 id="library-title">Find your next look.</h2><p>Search a style, scene, material, lighting effect, movement, or recipe.</p></div><button class="secondary" id="surprise" type="button">Surprise me <span aria-hidden="true">↗</span></button></div>
+    <div class="toolbar">
+      <div class="search-wrap"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><label class="sr-only" for="search">Search style recipes</label><input id="search" type="search" placeholder="Search: neon rain, clay, product, 535…" autocomplete="off" spellcheck="false"><button id="clear-search" class="clear-search" aria-label="Clear search" type="button" hidden>×</button><kbd>/</kbd></div>
+      <div class="select-group"><label class="sr-only" for="family">Visual category</label><select id="family"><option value="">All categories</option></select><label class="sr-only" for="sort">Sort styles</label><select id="sort"><option value="featured">Featured first</option><option value="recent">Recently animated</option><option value="id">Style number</option><option value="az">Name A–Z</option></select><button class="filter-button" id="filter-toggle" type="button" aria-expanded="false" aria-controls="advanced">Filters <span aria-hidden="true">+</span></button></div>
+    </div>
+    <div id="advanced" class="advanced" hidden></div>
+    <div class="status-row">
+      <div class="status-tabs" role="group" aria-label="Filter by preview availability">
+        <button data-status="all" class="active" type="button" aria-pressed="true">All styles <span id="all-badge">630</span></button>
+        <button data-status="animated" type="button" aria-pressed="false">Animated <span id="animated-badge">…</span></button>
+        <button data-status="stills" type="button" aria-pressed="false">Reference stills</button>
+        <button data-status="saved" type="button" aria-pressed="false">Saved</button>
+      </div>
+      <button id="reset" class="text-button" type="button">Clear filters</button>
+    </div>
+    <div class="result-row"><p id="result-count" role="status" aria-live="polite">Loading the style catalog…</p><div class="result-actions"><p class="legend"><span class="legend-mark"></span> Motion available</p><button id="animate-cards" class="motion-toggle" type="button" aria-pressed="false">Animate cards</button></div></div>
+    <div id="grid" class="grid" aria-busy="true"></div>
+    <div id="empty" class="empty" hidden><h3>No matching styles</h3><p>Try a different description or clear the filters.</p><button class="primary" type="button" id="empty-reset">Reset filters</button></div>
+    <div class="load-row"><button class="secondary load-more" id="load-more" type="button" hidden>Load more styles <span>↓</span></button><span id="shown"></span></div>
+  </section>
+</main>
+<footer><div><strong>CLAUDE / 3D ANIMATOR</strong><p>Built for creators who prefer code-first animation.</p></div><div><a href="https://github.com/usmanmahfooz/claude-3d-animator">GitHub repository</a><a href="https://github.com/usmanmahfooz/claude-3d-animator/blob/main/3d-animator/references/style-catalog.md">Source and installation</a><a href="gallery/LICENSE">MIT style library notice</a><a href="https://www.youtube.com/@UsmanWith-Ai">UsmanWithAi</a></div><small>Independent community skill. Claude is an Anthropic product. Reference styles are from an MIT-licensed upstream library; the number of animated previews is updated from the published manifest.</small></footer>
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="detail-head"><div><div class="eyebrow" id="detail-kicker">STYLE</div><h2 id="detail-title"></h2></div><button id="close-detail" class="icon-btn" type="button" aria-label="Close style details">×</button></div>
+  <div class="detail-layout"><div><div id="detail-media" class="detail-media"></div><div class="media-controls"><button id="toggle-play" class="primary" type="button">Play preview</button><button id="detail-save" class="secondary" type="button">Save style</button><button id="copy-recipe" class="secondary" type="button">Copy recipe</button></div><p id="detail-note" class="muted"></p><div id="palette" class="palette" aria-label="Reference color palette"></div></div>
+  <div class="recipe"><div id="detail-tags" class="tags"></div><p id="detail-description"></p><h3>Creative recipe</h3><div id="recipe-fields"></div><div class="extract"><code id="extract-command"></code><button id="copy-command" type="button">Copy</button></div><a class="source-link" target="_blank" rel="noopener" href="https://github.com/usmanmahfooz/claude-3d-animator/blob/main/3d-animator/references/style-catalog.md">Get editable C++ source and render instructions ↗</a></div></div>
+  <div class="detail-bottom"><button id="previous" class="secondary" type="button">← Previous</button><span id="detail-position"></span><button id="next" class="secondary" type="button">Next →</button></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
+<noscript><p class="noscript">Enable JavaScript for interactive search. <a href="https://github.com/usmanmahfooz/claude-3d-animator/blob/main/3d-animator/styles-catalog/CATALOG.md">Browse the static catalog instead.</a></p></noscript>
+</body>
+</html>
