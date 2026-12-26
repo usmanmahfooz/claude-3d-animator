@@ -13,7 +13,7 @@
     button.setAttribute('aria-label',paused?'Play sculpture animation':'Pause sculpture animation');
   }
   function sync(){
-    if(userPaused||!visible||document.hidden){video.pause();update();return}
+    if(!video.getAttribute("src")||userPaused||!visible||document.hidden){video.pause();update();return}
     video.play().then(update).catch(()=>{userPaused=true;update()});
   }
   if(userPaused)video.removeAttribute('autoplay');
@@ -23,5 +23,6 @@
   document.addEventListener('visibilitychange',sync);
   if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()},{rootMargin:'30px'}).observe(video);
   preference.addEventListener?.('change',e=>{userPaused=e.matches;sync()});
-  sync();
+  window.startStudioMotion=()=>{if(!video.getAttribute("src")){video.poster=video.dataset.poster;video.src=video.dataset.src;video.preload="metadata";}sync()};
+  window.stopStudioMotion=()=>{video.pause()};
 })();

@@ -21,3 +21,9 @@ Render the artwork locally from this folder:
 g++ -std=c++20 -O3 motion/kinetic.cpp -o kinetic
 ./kinetic 960 686 120 | ffmpeg -f rawvideo -pixel_format rgb24 -video_size 960x686 -framerate 24 -i - -an -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart motion/kinetic.mp4
 ```
+
+## Fast interactive atlas
+
+The default view is an immersive, touch-enabled canvas with Globe, Bubbles and Drift layouts. It uses a single 1008×810 WebP texture for all 630 still thumbnails and a compact searchable index. There is no initial GIF, video or full-catalog download. Grid view loads optimized still sheets only for nearby cards; opening a style fetches a 30-recipe shard and a still image. Pressing Play loads that style's actual animated asset from the live manifest. The Studio view loads its cinematic hero and visible motion studies only after you enter it. The Pause and zoom controls, group filters, search, bookmarks, grid alternative and reduced-motion preference work on mobile and desktop.
+
+Run `python3 docs/gallery/build_quick_assets.py` (requires Pillow) to rebuild the still texture, compact index, thumbnail sheets and recipe shards if the master `catalog.json` changes. Daily motion updates do not need to regenerate those assets; the dynamic manifest remains authoritative.
