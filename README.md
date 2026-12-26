@@ -51,7 +51,9 @@ From realistic cinematography to handcrafted materials, anime, sci-fi, product f
 
 <div align="center">
 
-**[Explore the complete visual atlas — all 630 rendered looks](docs/style-atlas.md)**
+**[Browse all 630 reference stills](docs/style-atlas.md)**
+
+**[Animated previews (26/630)](docs/animated-previews/README.md)**
 
 [Searchable style index](3d-animator/styles-catalog/CATALOG.md) · [Install and extract editable C++](3d-animator/references/style-catalog.md) · [Original animation gallery](https://cpp-3d-styles.petergostev.chatgpt.site/)
 
