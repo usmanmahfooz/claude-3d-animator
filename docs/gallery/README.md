@@ -13,11 +13,11 @@ The source recipes and reference materials are available under the included MIT 
 
 ## Original motion artwork
 
-The hero sculpture is an original silent C++20 motion study, independent of the extended style library. The renderer uses a smooth swept torus knot, perspective-correct normals, a depth buffer, studio environment lighting and a filmic tone curve. It is a 5-second loop; the site plays the optimized MP4 inline and pauses when offscreen or when a visitor prefers reduced motion.
+The hero sculpture, Interwoven, is an original silent C++20 motion study, independent of the extended style library. Three braided ribbon strands sweep around a torus-knot spine, with differentiated surface normals, perspective-correct interpolation, depth buffering, studio lighting and a filmic tone curve. The selected works reel displays real catalog previews only while visible. It is a 5-second loop; the site plays the optimized MP4 inline and pauses when offscreen or when a visitor prefers reduced motion.
 
 Render the artwork locally from this folder:
 
 ```bash
-g++ -std=c++20 -O3 motion/studio.cpp -o studio
-./studio 960 672 120 | ffmpeg -f rawvideo -pixel_format rgb24 -video_size 960x672 -framerate 24 -i - -an -c:v libx264 -crf 22 -pix_fmt yuv420p -movflags +faststart motion/studio.mp4
+g++ -std=c++20 -O3 motion/kinetic.cpp -o kinetic
+./kinetic 960 686 120 | ffmpeg -f rawvideo -pixel_format rgb24 -video_size 960x686 -framerate 24 -i - -an -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart motion/kinetic.mp4
 ```

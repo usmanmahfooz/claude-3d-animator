@@ -23,6 +23,25 @@
   }
   const obs='IntersectionObserver' in window ? new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){const box=e.target;obs.unobserve(box);const img=box.querySelector('img[data-src]');if(img){img.src=img.dataset.src;delete img.dataset.src}}}},{rootMargin:'180px'}) : null;
   function sprite(spec,alt,lazy=true){const box=placeholder('div','sprite');box.style.aspectRatio=spec.w+'/'+spec.h;const img=placeholder('img','lazy-img');img.alt=alt;img.decoding='async';img.style.width=(spec.sheetW/spec.w*100)+'%';img.style.left=(-spec.x/spec.w*100)+'%';img.style.top=(-spec.y/spec.h*100)+'%';img.addEventListener('load',()=>img.classList.add('ready'),{once:true});img.addEventListener('error',()=>{img.alt='Preview unavailable';img.classList.add('ready')},{once:true});box.append(img);if(lazy&&obs){img.dataset.src=spec.url;obs.observe(box)}else img.src=spec.url;return box}
+  function buildReel(){
+    const reel=$('#reel'); if(!reel)return;
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+    for(const [id,genre] of [[503,'CINEMATIC WORLDS'],[630,'MOTION DESIGN'],[535,'ILLUSTRATED WORLDS']]){
+      const style=state.byId.get(id);if(!style)continue;
+      const link=placeholder('a','reel-card');link.href='#style-'+id;
+      const media=placeholder('div','reel-media');
+      let playing=false;
+      function update(on){if(playing===on&&media.childElementCount)return;playing=on;media.replaceChildren(sprite(on&&animationSpec(style)?animationSpec(style):stillSpec(id),style.style+(on?' motion study':' reference still'),false))}
+      update(false);
+      const caption=placeholder('div','reel-caption'),label=placeholder('div','reel-label');
+      label.append(placeholder('span','reel-genre',genre),placeholder('strong','',style.style));
+      caption.append(label,placeholder('span','reel-id',pad(id)+' ↗'));
+      const badge=placeholder('span','reel-badge',animated(style)?'MOTION':'STILL');media.append(badge); // restored by update
+      function display(on){update(on);if(!media.contains(badge))media.append(badge)}
+      if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>display(entries[0].isIntersecting&&!reduced.matches),{threshold:.15});observer.observe(link);reduced.addEventListener?.('change',e=>{if(e.matches)display(false)})}else display(!reduced.matches);
+      link.append(media,caption);link.addEventListener('click',e=>{e.preventDefault();openDetail(style,!!animated(style))});reel.append(link);
+    }
+  }
   function bookmarkButton(s){const b=placeholder('button','bookmark');b.type='button';b.innerHTML=bookmarkSvg;b.title=state.saved.has(s.number)?'Remove saved style':'Save style';b.setAttribute('aria-label',b.title+' '+s.style);b.setAttribute('aria-pressed',String(state.saved.has(s.number)));b.dataset.save=String(s.number);b.addEventListener('click',()=>toggleSave(s.number));return b}
   function updateSaved(){ $('#saved-count').textContent=state.saved.size; $$('[data-save]').forEach(b=>{const n=Number(b.dataset.save);b.setAttribute('aria-pressed',String(state.saved.has(n)));b.title=state.saved.has(n)?'Remove saved style':'Save style'});if(state.current){const b=$('#detail-save');const saved=state.saved.has(state.current.number);b.textContent=saved?'Remove saved style':'Save style';b.setAttribute('aria-pressed',String(saved))}}
   function toggleSave(n){if(state.saved.has(n)){state.saved.delete(n);setToast('Removed from saved styles')}else{state.saved.add(n);setToast('Saved to your library')}try{localStorage.setItem('animator-atlas-saved-v1',JSON.stringify([...state.saved]))}catch{}updateSaved();if(state.status==='saved')applyFilters(false)}
@@ -64,8 +83,9 @@
   els.more.addEventListener('click',()=>{const previous=state.shown;state.shown+=24;const fragment=document.createDocumentFragment();for(const s of state.results.slice(previous,state.shown))fragment.append(card(s));els.grid.append(fragment);els.more.hidden=state.results.length<=state.shown;els.shown.textContent='Showing '+Math.min(state.shown,state.results.length)+' of '+state.results.length+' styles'});$('#surprise').addEventListener('click',()=>{const list=state.results.length?state.results:state.catalog;if(list.length){const s=list[Math.floor(Math.random()*list.length)];openDetail(s,!!animated(s))}});
   document.addEventListener('keydown',e=>{if(e.key==='/'&&!els.modal.open&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();els.search.focus()}if(els.modal.open&&e.key==='ArrowRight'){e.preventDefault();move(1)}if(els.modal.open&&e.key==='ArrowLeft'){e.preventDefault();move(-1)}});
   async function init(){try{const [catalogResp,manifestResp]=await Promise.all([fetch('gallery/catalog.json'),fetch('animated-previews/manifest.json',{cache:'no-cache'})]);if(!catalogResp.ok)throw Error('Catalog could not be loaded');const catalog=await catalogResp.json();if(!Array.isArray(catalog)||catalog.length!==630)throw Error('Unexpected catalog size');if(manifestResp.ok){const m=await manifestResp.json();if(m.previews&&typeof m.previews==='object')state.manifest=m}state.catalog=catalog;for(const s of catalog){s._name=normalize(s.style+' '+s.title);s._primary=normalize([s.style,s.title,s.collection,s.recipe.family,s.recipe.mood,s.recipe.camera,s.recipe.movement,s.recipe.light,...s.recipe.tags].join(' '));s._search=normalize([s.description,...Object.values(s.recipe).filter(v=>typeof v==='string')].join(' '));state.byId.set(s.number,s)}const count=catalog.filter(animated).length;$('#total-stat').textContent=catalog.length;$('#all-badge').textContent=catalog.length;$('#motion-stat').textContent=count;$('#animated-badge').textContent=count;$('#coverage-label').textContent=count+' / '+catalog.length+' · '+(count/catalog.length*100).toFixed(1)+'%';$('#coverage-track').setAttribute('aria-valuenow',count);requestAnimationFrame(()=>{$('#coverage-fill').style.width=(count/catalog.length*100)+'%'});setupFacets();updateSaved();applyFilters();let hash=location.hash.match(/^#style-(\d+)$/);if(hash&&state.byId.has(Number(hash[1])))openDetail(state.byId.get(Number(hash[1])),false);
-      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){const frame=$('.hero-frame img'),float=$('.hero-float img');frame.replaceWith(sprite(stillSpec(503),'Rainy tram reference still',false));float.replaceWith(sprite(stillSpec(630),'Liquid motion reference still',false))}
+      buildReel();
     }catch(err){els.status.textContent='The catalog could not load. Please refresh.';els.grid.setAttribute('aria-busy','false');let a=placeholder('a','secondary','Open the GitHub style catalog');a.href=sourceRepo+'/blob/main/3d-animator/styles-catalog/CATALOG.md';els.grid.replaceChildren(a);console.error(err)}}
+  $('#all-motion').addEventListener('click',()=>{setStatus('animated')});
   window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#style-(\d+)$/);if(m&&state.byId.has(Number(m[1]))){const s=state.byId.get(Number(m[1]));if(state.current!==s)openDetail(s,false)}});
   init();
 })();
