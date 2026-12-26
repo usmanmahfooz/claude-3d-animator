@@ -1,12 +1,12 @@
 # Animated style previews
 
-**515 / 630 numbered styles animated** · 115 remaining
+**630 / 630 numbered styles animated** · 0 remaining
 
 [Back to Claude 3D Animator](../../README.md) · [All 630 reference stills](../style-atlas.md) · [Searchable style catalog](../../3d-animator/styles-catalog/CATALOG.md)
 
-Each animated sheet shows up to four independently rendered C++ motion studies. Style IDs and names appear on every tile. The animated catalog is growing in daily batches; static reference stills are a separate gallery.
+Each animated sheet shows up to four independently rendered C++ motion studies. Style IDs and names appear on every tile. Every numbered style now has verified motion. Native higher-resolution upgrades continue separately; static reference stills are a separate gallery.
 
-**[Higher-resolution motion previews (336/630)](hd/README.md)** · Native 640 × 360 C++ renderings, played on demand.
+**[Higher-resolution motion previews (451/630)](hd/README.md)** · Native 640 × 360 C++ renderings, played on demand.
 
 ## Showcase
 
@@ -18,6 +18,7 @@ Each animated sheet shows up to four independently rendered C++ motion studies. 
 
 | Date | New gallery previews | Pages |
 |---|---:|---|
+| 2026-12-26-batch-7 | 115 | [Part 43](2026-12-26-batch-7/part-43.md) · [Part 44](2026-12-26-batch-7/part-44.md) · [Part 45](2026-12-26-batch-7/part-45.md) · [Part 46](2026-12-26-batch-7/part-46.md) · [Part 47](2026-12-26-batch-7/part-47.md) · [Part 48](2026-12-26-batch-7/part-48.md) · [Part 49](2026-12-26-batch-7/part-49.md) · [Part 50](2026-12-26-batch-7/part-50.md) · [Part 51](2026-12-26-batch-7/part-51.md) · [Part 52](2026-12-26-batch-7/part-52.md) · [Part 53](2026-12-26-batch-7/part-53.md) |
 | 2026-12-26-batch-6 | 102 | [Part 35](2026-12-26-batch-6/part-35.md) · [Part 36](2026-12-26-batch-6/part-36.md) · [Part 37](2026-12-26-batch-6/part-37.md) · [Part 38](2026-12-26-batch-6/part-38.md) · [Part 39](2026-12-26-batch-6/part-39.md) · [Part 40](2026-12-26-batch-6/part-40.md) · [Part 41](2026-12-26-batch-6/part-41.md) · [Part 42](2026-12-26-batch-6/part-42.md) · [Part 43](2026-12-26-batch-6/part-43.md) |
 | 2026-12-26-batch-5 | 95 | [Part 04](2026-12-26-batch-5/part-04.md) · [Part 05](2026-12-26-batch-5/part-05.md) · [Part 06](2026-12-26-batch-5/part-06.md) · [Part 28](2026-12-26-batch-5/part-28.md) · [Part 29](2026-12-26-batch-5/part-29.md) · [Part 30](2026-12-26-batch-5/part-30.md) · [Part 31](2026-12-26-batch-5/part-31.md) · [Part 32](2026-12-26-batch-5/part-32.md) · [Part 33](2026-12-26-batch-5/part-33.md) · [Part 34](2026-12-26-batch-5/part-34.md) · [Part 42](2026-12-26-batch-5/part-42.md) · [Part 53](2026-12-26-batch-5/part-53.md) |
 | 2026-12-26-batch-4 | 84 | [Part 21](2026-12-26-batch-4/part-21.md) · [Part 22](2026-12-26-batch-4/part-22.md) · [Part 23](2026-12-26-batch-4/part-23.md) · [Part 24](2026-12-26-batch-4/part-24.md) · [Part 25](2026-12-26-batch-4/part-25.md) · [Part 26](2026-12-26-batch-4/part-26.md) · [Part 27](2026-12-26-batch-4/part-27.md) |

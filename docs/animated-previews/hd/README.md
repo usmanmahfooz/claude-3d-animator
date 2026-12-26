@@ -1,6 +1,6 @@
 # Higher-resolution motion previews
 
-**336 / 630 visual styles with verified 640 × 360 motion previews**
+**451 / 630 visual styles with verified 640 × 360 motion previews**
 
 These silent H.264 videos are independently rendered at their native resolution from the actual C++ style source, not enlarged from contact-sheet GIFs. Each 2-second preview has 24 independently verified decoded motion frames at 12 fps. The interactive gallery plays higher-resolution videos on demand.
 
@@ -341,6 +341,121 @@ These silent H.264 videos are independently rendered at their native resolution 
 | 510 / Digital rain | [Play or download](510.mp4) | 640 × 360 | 24 |
 | 511 / Black ink stippling | [Play or download](511.mp4) | 640 × 360 | 24 |
 | 512 / LiDAR point cloud | [Play or download](512.mp4) | 640 × 360 | 24 |
+| 513 / Volumetric LED sculpture | [Play or download](513.mp4) | 640 × 360 | 24 |
+| 514 / Pierced modernist sculpture | [Play or download](514.mp4) | 640 × 360 | 24 |
+| 515 / Colour Field soak-stain | [Play or download](515.mp4) | 640 × 360 | 24 |
+| 516 / Japanese gyotaku fish printing | [Play or download](516.mp4) | 640 × 360 | 24 |
+| 517 / Sachplakat object poster | [Play or download](517.mp4) | 640 × 360 | 24 |
+| 518 / Groomed fur in feature animation | [Play or download](518.mp4) | 640 × 360 | 24 |
+| 519 / Golden age animal cel animation | [Play or download](519.mp4) | 640 × 360 | 24 |
+| 520 / Layered plumage in feature animation | [Play or download](520.mp4) | 640 × 360 | 24 |
+| 521 / Variable-width kinetic typography | [Play or download](521.mp4) | 640 × 360 | 24 |
+| 522 / Didone fashion masthead | [Play or download](522.mp4) | 640 × 360 | 24 |
+| 523 / Y2K liquid chrome lettering | [Play or download](523.mp4) | 640 × 360 | 24 |
+| 524 / Hand-bent neon script | [Play or download](524.mp4) | 640 × 360 | 24 |
+| 525 / Hidden-line instruction drawing | [Play or download](525.mp4) | 640 × 360 | 24 |
+| 526 / Engineering blueprint | [Play or download](526.mp4) | 640 × 360 | 24 |
+| 527 / Isometric architectural cutaway | [Play or download](527.mp4) | 640 × 360 | 24 |
+| 528 / Functionalist industrial design | [Play or download](528.mp4) | 640 × 360 | 24 |
+| 529 / Kinetic action anime | [Play or download](529.mp4) | 640 × 360 | 24 |
+| 530 / Retro mecha anime | [Play or download](530.mp4) | 640 × 360 | 24 |
+| 531 / Romantic fairy-tale CGI | [Play or download](531.mp4) | 640 × 360 | 24 |
+| 532 / Gothic stop-motion puppetry | [Play or download](532.mp4) | 640 × 360 | 24 |
+| 533 / Colour ASCII art | [Play or download](533.mp4) | 640 × 360 | 24 |
+| 534 / One-bit ordered dithering | [Play or download](534.mp4) | 640 × 360 | 24 |
 | 535 / Isometric pixel art | [Play or download](535.mp4) | 640 × 360 | 24 |
+| 536 / Hidden-line wireframe | [Play or download](536.mp4) | 640 × 360 | 24 |
+| 537 / Soft 3D app icon | [Play or download](537.mp4) | 640 × 360 | 24 |
+| 538 / Frosted glass interface | [Play or download](538.mp4) | 640 × 360 | 24 |
+| 539 / Mesh gradient abstraction | [Play or download](539.mp4) | 640 × 360 | 24 |
+| 540 / Responsive modular layout | [Play or download](540.mp4) | 640 × 360 | 24 |
+| 541 / Botanical cyanotype | [Play or download](541.mp4) | 640 × 360 | 24 |
+| 542 / Grisaille illusion painting | [Play or download](542.mp4) | 640 × 360 | 24 |
+| 543 / American Tonalism | [Play or download](543.mp4) | 640 × 360 | 24 |
+| 544 / Bent wire portraiture | [Play or download](544.mp4) | 640 × 360 | 24 |
+| 545 / Tidal land art | [Play or download](545.mp4) | 640 × 360 | 24 |
+| 546 / Sculpted cartoon caricature | [Play or download](546.mp4) | 640 × 360 | 24 |
+| 547 / Anthropomorphic feature comedy | [Play or download](547.mp4) | 640 × 360 | 24 |
+| 548 / Luminous elemental animation | [Play or download](548.mp4) | 640 × 360 | 24 |
+| 549 / Mechanical pantomime | [Play or download](549.mp4) | 640 × 360 | 24 |
+| 550 / Painterly dramatic animation | [Play or download](550.mp4) | 640 × 360 | 24 |
+| 551 / Early ray-traced CGI | [Play or download](551.mp4) | 640 × 360 | 24 |
+| 552 / Synthwave | [Play or download](552.mp4) | 640 × 360 | 24 |
+| 553 / Digital glitch | [Play or download](553.mp4) | 640 × 360 | 24 |
+| 554 / Lorenz strange attractor | [Play or download](554.mp4) | 640 × 360 | 24 |
+| 555 / Circuit board macro | [Play or download](555.mp4) | 640 × 360 | 24 |
+| 556 / Knolling | [Play or download](556.mp4) | 640 × 360 | 24 |
+| 557 / Editorial duotone | [Play or download](557.mp4) | 640 × 360 | 24 |
+| 558 / Split-screen match cut | [Play or download](558.mp4) | 640 × 360 | 24 |
+| 559 / Gatefold magazine cover | [Play or download](559.mp4) | 640 × 360 | 24 |
+| 560 / Sports broadcast opener | [Play or download](560.mp4) | 640 × 360 | 24 |
+| 561 / Micro-CT slice stack | [Play or download](561.mp4) | 640 × 360 | 24 |
+| 562 / Doppler velocity radar | [Play or download](562.mp4) | 640 × 360 | 24 |
+| 563 / Force-directed network | [Play or download](563.mp4) | 640 × 360 | 24 |
+| 564 / Global flow map | [Play or download](564.mp4) | 640 × 360 | 24 |
+| 565 / Spectral waterfall | [Play or download](565.mp4) | 640 × 360 | 24 |
+| 566 / Low-pressure sodium night | [Play or download](566.mp4) | 640 × 360 | 24 |
+| 567 / Epic moonlit silhouette | [Play or download](567.mp4) | 640 × 360 | 24 |
+| 568 / Single practical lighting | [Play or download](568.mp4) | 640 × 360 | 24 |
+| 569 / Searchlight in sea fog | [Play or download](569.mp4) | 640 × 360 | 24 |
+| 570 / Long-lens aerial perspective | [Play or download](570.mp4) | 640 × 360 | 24 |
+| 571 / Pushed black-and-white 35 mm | [Play or download](571.mp4) | 640 × 360 | 24 |
+| 572 / Reflected infrared photography | [Play or download](572.mp4) | 640 × 360 | 24 |
+| 573 / Tungsten-balanced colour negative | [Play or download](573.mp4) | 640 × 360 | 24 |
+| 574 / Bleach bypass print | [Play or download](574.mp4) | 640 × 360 | 24 |
+| 575 / Super 8 daylight reversal | [Play or download](575.mp4) | 640 × 360 | 24 |
+| 576 / Reduction linocut | [Play or download](576.mp4) | 640 × 360 | 24 |
+| 577 / Sculptural encaustic painting | [Play or download](577.mp4) | 640 × 360 | 24 |
+| 578 / Haitian cut iron sculpture | [Play or download](578.mp4) | 640 × 360 | 24 |
+| 579 / Historiated initial | [Play or download](579.mp4) | 640 × 360 | 24 |
+| 580 / Polish theatre poster | [Play or download](580.mp4) | 640 × 360 | 24 |
+| 581 / Rotating polariser | [Play or download](581.mp4) | 640 × 360 | 24 |
+| 582 / Anamorphic focus pull | [Play or download](582.mp4) | 640 × 360 | 24 |
+| 583 / Vertigo dolly zoom | [Play or download](583.mp4) | 640 × 360 | 24 |
+| 584 / Rear-curtain flash | [Play or download](584.mp4) | 640 × 360 | 24 |
+| 585 / Petzval portrait | [Play or download](585.mp4) | 640 × 360 | 24 |
+| 586 / Bright-field glass photography | [Play or download](586.mp4) | 640 × 360 | 24 |
+| 587 / Cloud tank effects photography | [Play or download](587.mp4) | 640 × 360 | 24 |
+| 588 / Hard sunlight still life | [Play or download](588.mp4) | 640 × 360 | 24 |
+| 589 / Dappled daylight | [Play or download](589.mp4) | 640 × 360 | 24 |
+| 590 / Split lighting with colour gels | [Play or download](590.mp4) | 640 × 360 | 24 |
+| 591 / Mid-century limited animation | [Play or download](591.mp4) | 640 × 360 | 24 |
+| 592 / Chibi anime | [Play or download](592.mp4) | 640 × 360 | 24 |
+| 593 / Anime background painting | [Play or download](593.mp4) | 640 × 360 | 24 |
+| 594 / Newspaper comic strip | [Play or download](594.mp4) | 640 × 360 | 24 |
+| 595 / Preschool playdough animation | [Play or download](595.mp4) | 640 × 360 | 24 |
+| 596 / Japanese minimalism | [Play or download](596.mp4) | 640 × 360 | 24 |
+| 597 / Scandinavian interior design | [Play or download](597.mp4) | 640 × 360 | 24 |
+| 598 / Memphis Milano | [Play or download](598.mp4) | 640 × 360 | 24 |
+| 599 / Googie roadside architecture | [Play or download](599.mp4) | 640 × 360 | 24 |
+| 600 / White architectural model photography | [Play or download](600.mp4) | 640 × 360 | 24 |
+| 601 / Low-poly landscape | [Play or download](601.mp4) | 640 × 360 | 24 |
+| 602 / Early home-console 3D | [Play or download](602.mp4) | 640 × 360 | 24 |
+| 603 / Grey clay render | [Play or download](603.mp4) | 640 × 360 | 24 |
+| 604 / Lenticular 3D print | [Play or download](604.mp4) | 640 × 360 | 24 |
+| 605 / Glossy eco-futurism | [Play or download](605.mp4) | 640 × 360 | 24 |
+| 606 / Gond animal painting | [Play or download](606.mp4) | 640 × 360 | 24 |
+| 607 / İznik underglaze ceramics | [Play or download](607.mp4) | 640 × 360 | 24 |
+| 608 / Tingatinga enamel painting | [Play or download](608.mp4) | 640 × 360 | 24 |
+| 609 / Ayacucho retablo | [Play or download](609.mp4) | 640 × 360 | 24 |
+| 610 / Byzantine icon painting | [Play or download](610.mp4) | 640 × 360 | 24 |
+| 611 / Automotive strip lighting | [Play or download](611.mp4) | 640 × 360 | 24 |
+| 612 / Tilt-shift time-lapse photography | [Play or download](612.mp4) | 640 × 360 | 24 |
+| 613 / Luxury watch photography | [Play or download](613.mp4) | 640 × 360 | 24 |
+| 614 / Backlit beverage photography | [Play or download](614.mp4) | 640 × 360 | 24 |
+| 615 / Aerial wildlife tracking | [Play or download](615.mp4) | 640 × 360 | 24 |
+| 616 / Negative-space logo reveal | [Play or download](616.mp4) | 640 × 360 | 24 |
+| 617 / Industrial design marker sketch | [Play or download](617.mp4) | 640 × 360 | 24 |
+| 618 / Levitating food photography | [Play or download](618.mp4) | 640 × 360 | 24 |
+| 619 / Schematic transit map | [Play or download](619.mp4) | 640 × 360 | 24 |
+| 620 / Folding carton mock-up | [Play or download](620.mp4) | 640 × 360 | 24 |
+| 621 / Editorial double exposure | [Play or download](621.mp4) | 640 × 360 | 24 |
+| 622 / Product colourway lineup | [Play or download](622.mp4) | 640 × 360 | 24 |
+| 623 / Gold foil stationery | [Play or download](623.mp4) | 640 × 360 | 24 |
+| 624 / Isotype pictorial statistics | [Play or download](624.mp4) | 640 × 360 | 24 |
+| 625 / Inflatable typography | [Play or download](625.mp4) | 640 × 360 | 24 |
+| 626 / Neumorphic controls | [Play or download](626.mp4) | 640 × 360 | 24 |
+| 627 / Turned wooden toys | [Play or download](627.mp4) | 640 × 360 | 24 |
+| 628 / Long-shadow graphics | [Play or download](628.mp4) | 640 × 360 | 24 |
 | 629 / Wayfinding pictograms | [Play or download](629.mp4) | 640 × 360 | 24 |
 | 630 / Liquid motion graphics | [Play or download](630.mp4) | 640 × 360 | 24 |
