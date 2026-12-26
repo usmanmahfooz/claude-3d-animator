@@ -1,12 +1,12 @@
 # Animated style previews
 
-**318 / 630 numbered styles animated** · 312 remaining
+**413 / 630 numbered styles animated** · 217 remaining
 
 [Back to Claude 3D Animator](../../README.md) · [All 630 reference stills](../style-atlas.md) · [Searchable style catalog](../../3d-animator/styles-catalog/CATALOG.md)
 
 Each animated sheet shows up to four independently rendered C++ motion studies. Style IDs and names appear on every tile. The animated catalog is growing in daily batches; static reference stills are a separate gallery.
 
-**[Higher-resolution motion previews (108/630)](hd/README.md)** · Native 640 × 360 C++ renderings, played on demand.
+**[Higher-resolution motion previews (203/630)](hd/README.md)** · Native 640 × 360 C++ renderings, played on demand.
 
 ## Showcase
 
@@ -18,6 +18,7 @@ Each animated sheet shows up to four independently rendered C++ motion studies. 
 
 | Date | New gallery previews | Pages |
 |---|---:|---|
+| 2026-12-26-batch-5 | 95 | [Part 04](2026-12-26-batch-5/part-04.md) · [Part 05](2026-12-26-batch-5/part-05.md) · [Part 06](2026-12-26-batch-5/part-06.md) · [Part 28](2026-12-26-batch-5/part-28.md) · [Part 29](2026-12-26-batch-5/part-29.md) · [Part 30](2026-12-26-batch-5/part-30.md) · [Part 31](2026-12-26-batch-5/part-31.md) · [Part 32](2026-12-26-batch-5/part-32.md) · [Part 33](2026-12-26-batch-5/part-33.md) · [Part 34](2026-12-26-batch-5/part-34.md) · [Part 42](2026-12-26-batch-5/part-42.md) · [Part 53](2026-12-26-batch-5/part-53.md) |
 | 2026-12-26-batch-4 | 84 | [Part 21](2026-12-26-batch-4/part-21.md) · [Part 22](2026-12-26-batch-4/part-22.md) · [Part 23](2026-12-26-batch-4/part-23.md) · [Part 24](2026-12-26-batch-4/part-24.md) · [Part 25](2026-12-26-batch-4/part-25.md) · [Part 26](2026-12-26-batch-4/part-26.md) · [Part 27](2026-12-26-batch-4/part-27.md) |
 | 2026-12-26-batch-3 | 84 | [Part 14](2026-12-26-batch-3/part-14.md) · [Part 15](2026-12-26-batch-3/part-15.md) · [Part 16](2026-12-26-batch-3/part-16.md) · [Part 17](2026-12-26-batch-3/part-17.md) · [Part 18](2026-12-26-batch-3/part-18.md) · [Part 19](2026-12-26-batch-3/part-19.md) · [Part 20](2026-12-26-batch-3/part-20.md) |
 | 2026-12-26-batch-2 | 84 | [Part 07](2026-12-26-batch-2/part-07.md) · [Part 08](2026-12-26-batch-2/part-08.md) · [Part 09](2026-12-26-batch-2/part-09.md) · [Part 10](2026-12-26-batch-2/part-10.md) · [Part 11](2026-12-26-batch-2/part-11.md) · [Part 12](2026-12-26-batch-2/part-12.md) · [Part 13](2026-12-26-batch-2/part-13.md) |
