@@ -1,8 +1,8 @@
 # 630 C++ animation styles
 
-All numbered styles from [PeterGPT’s C++ 3D Styles](https://github.com/petergpt/cpp-3d-styles/tree/21d98c164488e72c8a36d21b4824247d39ea9118). These are upstream style numbers, not the animator’s built-in 1–30. Copyright (c) 2026 petergpt and contributors; [MIT license](LICENSE).
+The complete MIT-licensed extended style library. These are the extended catalog numbers, separate from the animator’s built-in 1–30. See the [original MIT license](LICENSE) and [technical source notice](../references/source-notices.md).
 
-[Watch the upstream gallery](https://cpp-3d-styles.petergostev.chatgpt.site/) · [Use the catalog and extract editable C++](../references/style-catalog.md)
+[Explore the interactive animation gallery](https://usmanmahfooz.github.io/claude-3d-animator/) · [Use the catalog and extract editable C++](../references/style-catalog.md)
 
 | ID | Style | Family | Film |
 |---:|---|---|---|

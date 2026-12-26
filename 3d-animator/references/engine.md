@@ -1,8 +1,8 @@
 # Engine notes (`engine/stage.hpp`)
 
-A small software rasteriser with a shadow map. It comes from
-[cpp-3d-styles](https://github.com/petergpt/cpp-3d-styles) by petergpt (MIT, notice in
-`engine/LICENSE_cpp-3d-styles.txt`). Keep that notice when you share it.
+A small software rasteriser with a shadow map, derived from an MIT-licensed
+third-party engine. See the [original license](../engine/LICENSE_cpp-3d-styles.txt)
+and [source notice](source-notices.md). Keep the original notice when sharing code.
 
 ## Coordinates and camera
 

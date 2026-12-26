@@ -2,8 +2,8 @@
 
 Fourteen complete scenes in `library/`, one folder per style. Each one builds on its own, renders a 6-second
 reference shot and is meant to be adapted: keep the technique, swap in the user's subject and story.
-They come from [petergpt/cpp-3d-styles](https://github.com/petergpt/cpp-3d-styles) (MIT, see
-`engine/LICENSE_cpp-3d-styles.txt`), trimmed to the selected take.
+These scenes are adapted from an MIT-licensed third-party C++ style library and trimmed to the selected take.
+See the [original license](../engine/LICENSE_cpp-3d-styles.txt) and [source notice](source-notices.md).
 
 ## Render one
 

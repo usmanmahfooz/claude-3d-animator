@@ -1,11 +1,11 @@
 # Extended C++ style catalog
 
-The 30 built-in looks remain unchanged. This extension adds the complete **630 numbered styles** from [PeterGPT's cpp-3d-styles](https://github.com/petergpt/cpp-3d-styles), including the recipes and 16 optional alternate-subject builds. Several overlap with the built-in library; these are not 660 unique looks. Upstream numbering is separate.
+Explore the **630 numbered C++ styles** in the MIT-licensed extended style library, with recipes and 16 optional alternate-subject builds. The 30 built-in looks remain available; some overlap with the extended library, so the numbering is separate.
 
-- [Browse all 630 entries](../styles-catalog/CATALOG.md) or [watch the original upstream gallery](https://cpp-3d-styles.petergostev.chatgpt.site/).
+- [Explore the interactive animation gallery](https://usmanmahfooz.github.io/claude-3d-animator/) or [browse all 630 entries](../styles-catalog/CATALOG.md).
 - All original recipe data ships in `styles-catalog/recipes.json.gz`. Python reads it offline without extra libraries.
-- Install the upstream source and reference stills once, then extract individual editable projects. The source is pinned to [21d98c1](https://github.com/petergpt/cpp-3d-styles/tree/21d98c164488e72c8a36d21b4824247d39ea9118) for reproducibility. No video, audio, release media, or longer film files are copied.
-- PeterGPT and contributors retain credit and their [MIT license](../styles-catalog/LICENSE). Extracted projects receive the license too.
+- Install the pinned source and reference stills once, then extract individual editable projects. No video, audio, release media, or longer film files are copied.
+- The original [MIT license](../styles-catalog/LICENSE) accompanies the library and extracted projects. See the [technical source notice](source-notices.md) for reproducibility and attribution.
 
 From the `3d-animator/` folder (Python 3 and Git; Clang++ with C++20 support, Bash and FFmpeg for renders):
 

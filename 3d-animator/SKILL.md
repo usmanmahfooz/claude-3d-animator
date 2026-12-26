@@ -1,6 +1,6 @@
 ---
 name: 3d-animator
-description: Turn Claude into a 3D animator. Write, light, animate and render original 3D films in plain C++ (no Blender, no game engine), add motion-graphics text, score them with music written in code, and review every frame before delivery. Includes 30 built-in styles and a complete 630-style extended C++ catalog (PeterGPT, MIT), from cel shading, claymation and watercolour to pixel art, low-poly, neon streets and LiDAR. Use when the user asks for a 3D animation, 3D explainer, 3D map, product or desk scene, Reel/Short/TikTok with 3D, or any "make it in code" film.
+description: Turn Claude into a 3D animator. Write, light, animate and render original 3D films in plain C++ (no Blender, no game engine), add motion-graphics text, score them with music written in code, and review every frame before delivery. Includes 30 built-in styles and a complete 630-style extended C++ catalog (MIT-licensed third-party library), from cel shading, claymation and watercolour to pixel art, low-poly, neon streets and LiDAR. Use when the user asks for a 3D animation, 3D explainer, 3D map, product or desk scene, Reel/Short/TikTok with 3D, or any "make it in code" film.
 ---
 
 # 3D Animator
