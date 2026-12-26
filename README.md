@@ -1,50 +1,83 @@
 <div align="center">
 
-<img src="docs/banner-3d.gif" alt="Animated 3D Claude 3D Animator banner with cinematic camera, wireframe animation model and genuine Claude Spark" width="100%">
+<img src="docs/banner-3d.gif" alt="Animated cinematic 3D Claude Animator banner with a camera rig, wireframe animation model and Claude Spark" width="100%">
 
-# Claude 3D Animator: AI 3D Animation in C++
+# Claude 3D Animator
 
-### The Claude skill that turns Claude into a 3D animator. Text to 3D video in plain C++. No Blender.
+**An AI-powered, code-first 3D animation studio.**
 
-[![Claude Skill](https://img.shields.io/badge/Claude-Skill-D97757?style=for-the-badge&logo=anthropic&logoColor=white)](3d-animator/SKILL.md)
-[![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](3d-animator/engine/stage.hpp)
-[![60 fps](https://img.shields.io/badge/render-60%20fps-2EA44F?style=for-the-badge)](3d-animator/references/workflow.md)
-[![MIT](https://img.shields.io/badge/license-MIT-F5C542?style=for-the-badge)](LICENSE)
-[![YouTube](https://img.shields.io/badge/YouTube-@UsmanWith--Ai-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@UsmanWith-Ai)
+Create cinematic 3D films, product visualizations, motion graphics and short-form videos with Claude and plain C++20. No Blender or dedicated GPU required.
 
-**[Install](#install-in-30-seconds)** · **[Styles](#630-style-catalog)** · **[30 built-in styles](#30-animation-styles)** · **[How it works](#how-it-works)** · **[Examples](#example-films)** · **[FAQ](#faq)**
+[![Download skill](https://img.shields.io/badge/Download-v0.2.0-D97757?style=for-the-badge)](https://github.com/usmanmahfooz/claude-3d-animator/raw/refs/heads/main/docs/claude-3d-animator-v0.2.0.zip)
+[![Browse styles](https://img.shields.io/badge/Styles-630-252B35?style=for-the-badge)](docs/style-atlas.md)
+[![C++20](https://img.shields.io/badge/C%2B%2B-20-252B35?style=for-the-badge&logo=cplusplus&logoColor=white)](3d-animator/engine/stage.hpp)
+[![License](https://img.shields.io/badge/License-MIT-252B35?style=for-the-badge)](LICENSE)
+
+**[Showcase](#see-it-in-motion)** · **[Style atlas](#630-style-catalog)** · **[Install](#install-in-30-seconds)** · **[Workflow](#how-it-works)** · **[Examples](#example-films)**
 
 </div>
 
----
+<table>
+<tr>
+<td align="center" width="25%"><h2>630</h2><sub>Extended styles</sub></td>
+<td align="center" width="25%"><h2>30</h2><sub>Built-in looks</sub></td>
+<td align="center" width="25%"><h2>16</h2><sub>Alternate studies</sub></td>
+<td align="center" width="25%"><h2>60 fps</h2><sub>Built-in workflow</sub></td>
+</tr>
+</table>
+
+## See it in motion
+
+Two real C++ animation studies, rendered locally from editable source. No video generation model, stock effects or external footage.
 
 <table>
 <tr>
-<td width="38%" align="center">
-<img src="docs/demo.gif" alt="3D animation made by Claude in C++: camera, light, motion and sound shots from the No Blender Short" width="100%">
-<br><sub>Every frame of this Short is C++ that Claude wrote.</sub>
+<td width="50%" align="center">
+<img src="docs/atlas/study-503.gif" alt="C++ animated rainy city street with moving tram lights and water reflections" width="100%"><br>
+<b>503 / Wet streets at night</b><br><sub>Cinematic rain, reflected neon, moving light</sub>
 </td>
-<td>
-
-## Ask Claude for a 3D film. Get a 3D film.
-
-Ask plain Claude for 3D and you get a flat, grey render. With this skill, Claude works like a
-**whole animation studio**: it writes the script, models the set, lights it, moves the camera,
-renders every frame, adds motion graphics, **composes the music in code** and checks every frame
-before it hands you the MP4.
-
-- **Real 3D**: shadows, sunlight through blinds, depth of field, bloom, steam
-- **30 built-in styles**: cel shading, claymation, watercolour, pixel art, low-poly, neon streets, LiDAR and more
-- **630-style extended catalog**: browse every style recipe offline, install the pinned editable C++ source, and adapt individual studies to your story
-- **Directed**: shots cut on the words of your voiceover
-- **Made for Shorts, Reels and TikTok** (9:16) and YouTube (16:9), 60 fps
-- **Original music** synthesised in code, ducked under the narrator, -16 LUFS
-- **Self-review**: frame-by-frame contact sheets, loudness and frame-count checks
-- **No Blender, no Unity, no GPU**: one C++ file and `ffmpeg`
-
+<td width="50%" align="center">
+<img src="docs/atlas/study-630.gif" alt="C++ liquid motion graphics with glossy orange drops merging and separating" width="100%"><br>
+<b>630 / Liquid motion graphics</b><br><sub>Fluid geometry, studio lighting, surface tension</sub>
 </td>
 </tr>
 </table>
+
+## 630-style catalog
+
+From realistic cinematography to handcrafted materials, anime, sci-fi, product films, 3D typography and abstract motion design.
+
+[<img src="docs/atlas/featured.webp" alt="Curated twelve-style visual atlas featuring cinematic rain, fluid motion, hyperreal macro, claymation, anime, architectural cutaways, pixel art, caustics, neon, paper craft, glass and circuit-board photography" width="100%">](docs/style-atlas.md)
+
+<div align="center">
+
+**[Explore the complete visual atlas — all 630 rendered looks](docs/style-atlas.md)**
+
+[Searchable style index](3d-animator/styles-catalog/CATALOG.md) · [Install and extract editable C++](3d-animator/references/style-catalog.md) · [Original animation gallery](https://cpp-3d-styles.petergostev.chatgpt.site/)
+
+</div>
+
+All 630 original recipes are bundled for offline browsing. Install the optional pinned MIT-licensed upstream source library to extract editable C++ projects and reference stills. The 30 built-in styles remain available; some overlap with the extended library. The download does not duplicate the pre-rendered video collection.
+
+```bash
+cd 3d-animator
+python3 scripts/style_catalog.py find neon rain reflections
+python3 scripts/style_catalog.py show 503
+python3 scripts/style_catalog.py install
+python3 scripts/style_catalog.py extract 503 ./study-503
+cd study-503
+bash run.sh --preview 76
+bash run.sh
+```
+
+## What it does
+
+| Direction | Look development | Production |
+|---|---|---|
+| Script and shot timing | 630 searchable visual recipes | C++20 CPU-based rendering |
+| Camera choreography | Materials, shadows, reflections and bloom | Parallel rendering with FFmpeg |
+| Voiceover-synced cuts | 3D titles and motion graphics | Original procedural music and audio mix |
+| 9:16 Shorts / 16:9 films | Built-in and extended style workflows | Preview frames and technical review |
 
 ## Install in 30 seconds
 
@@ -83,53 +116,24 @@ logo as 3D letters on the counter at the end. Suggest three styles first.
 
 </details>
 
-## 630-style catalog
-
-The **extended C++ animation catalog** is integrated as an optional, MIT-licensed upstream library. All 630 original recipes are included in the skill for offline browsing; the corresponding editable C++ source and reference stills are installed at a pinned revision on demand. It includes 16 alternate-subject builds where available. The 30 built-in styles remain available and some overlap with this catalog.
-
-[Browse all 630 styles](3d-animator/styles-catalog/CATALOG.md) · [Watch the upstream animation gallery](https://cpp-3d-styles.petergostev.chatgpt.site/) · [Installation and rendering guide](3d-animator/references/style-catalog.md)
-
-```bash
-cd 3d-animator
-python3 scripts/style_catalog.py list
-python3 scripts/style_catalog.py find neon rain reflections
-python3 scripts/style_catalog.py show 503
-python3 scripts/style_catalog.py install
-python3 scripts/style_catalog.py extract 503 ./study-503
-cd study-503
-bash run.sh --preview 76
-bash run.sh
-```
-
-The source installation is optional and excludes movies and audio. Search, recipes, and the catalog work without internet. Each extracted project includes the original MIT license. The extended source is not claimed as original work by this project.
-
 ## 30 animation styles
 
-Every style is working C++ you can render and adapt. Mix them in one film.
-
-### Core styles (1-16)
-
-Commented examples in [`examples/`](3d-animator/examples), with the functions behind each in the
-[style guide](3d-animator/references/styles.md).
+The built-in library includes 16 core techniques and 14 complete scenes, ready to adapt without installing the extended catalog.
 
 <table>
-<tr><td align="center" width="25%"><img src="docs/styles/blinds.jpg" alt="Golden blinds 3D animation style made in C++"><br><b>1. Golden blinds</b><br><sub>warm sun cut into soft stripes</sub></td><td align="center" width="25%"><img src="docs/styles/flat.jpg" alt="Flat before-render 3D animation style made in C++"><br><b>2. Flat "before"</b><br><sub>the plain no-skill look</sub></td><td align="center" width="25%"><img src="docs/styles/wire.jpg" alt="Technical linework 3D animation style made in C++"><br><b>3. Technical linework</b><br><sub>edges from normals and depth</sub></td><td align="center" width="25%"><img src="docs/styles/light.jpg" alt="Words in light 3D animation style made in C++"><br><b>4. Words in light</b><br><sub>text projected through the blinds</sub></td></tr>
-<tr><td align="center" width="25%"><img src="docs/styles/text3d.jpg" alt="Extruded 3D lettering 3D animation style made in C++"><br><b>5. Extruded 3D lettering</b><br><sub>letters lit like props</sub></td><td align="center" width="25%"><img src="docs/styles/crt.jpg" alt="Retro CRT terminal 3D animation style made in C++"><br><b>6. Retro CRT terminal</b><br><sub>bulged glass, typed code</sub></td><td align="center" width="25%"><img src="docs/styles/codewall.jpg" alt="Code wall and whip 3D animation style made in C++"><br><b>7. Code wall and whip</b><br><sub>the film's own source, scrolling</sub></td><td align="center" width="25%"><img src="docs/styles/lens.jpg" alt="Cine lens hero 3D animation style made in C++"><br><b>8. Cine lens hero</b><br><sub>rim light and a warm glint</sub></td></tr>
-<tr><td align="center" width="25%"><img src="docs/styles/motion.jpg" alt="Motion path arc 3D animation style made in C++"><br><b>9. Motion path arc</b><br><sub>the camera path drawn in light</sub></td><td align="center" width="25%"><img src="docs/styles/waveform.jpg" alt="Waveform skyline 3D animation style made in C++"><br><b>10. Waveform skyline</b><br><sub>audio bars on the desk</sub></td><td align="center" width="25%"><img src="docs/styles/steam.jpg" alt="Steam and haze 3D animation style made in C++"><br><b>11. Steam and haze</b><br><sub>soft steam against depth</sub></td><td align="center" width="25%"><img src="docs/styles/room.jpg" alt="Sunlit room 3D animation style made in C++"><br><b>12. Sunlit room</b><br><sub>leaf shadows, shallow focus</sub></td></tr>
-<tr><td align="center" width="25%"><img src="docs/styles/screen.jpg" alt="Screen in screen 3D animation style made in C++"><br><b>13. Screen in screen</b><br><sub>a film mapped onto a laptop</sub></td><td align="center" width="25%"><img src="docs/styles/map_rivers.jpg" alt="Dimensional paper map 3D animation style made in C++"><br><b>14. Dimensional paper map</b><br><sub>real borders, extruded paper</sub></td><td align="center" width="25%"><img src="docs/styles/map_arcs.jpg" alt="Labels that follow the camera 3D animation style made in C++"><br><b>15. Labels that follow the camera</b><br><sub>pinned to places in 3D</sub></td><td align="center" width="25%"><img src="docs/styles/finish.jpg" alt="Film finish 3D animation style made in C++"><br><b>16. Film finish</b><br><sub>tone curve, bloom, grain</sub></td></tr>
+<tr>
+<td align="center" width="33%"><img src="docs/styles/room.jpg" alt="Photoreal sunlit room"><br><b>Sunlit room</b></td>
+<td align="center" width="33%"><img src="docs/styles/text3d.jpg" alt="3D extruded lettering"><br><b>3D typography</b></td>
+<td align="center" width="33%"><img src="docs/styles/lens.jpg" alt="Cinematic lens render"><br><b>Cinematic products</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/styles/claymation.jpg" alt="Claymation"><br><b>Claymation</b></td>
+<td align="center"><img src="docs/styles/pixel-art.jpg" alt="Isometric pixel art"><br><b>Pixel art</b></td>
+<td align="center"><img src="docs/styles/lidar.jpg" alt="LiDAR point cloud"><br><b>LiDAR</b></td>
+</tr>
 </table>
 
-### Library styles (17-30)
-
-Complete scenes in [`library/`](3d-animator/library), one command each: `scripts/library.sh 27`.
-What to keep when adapting each look is in the [library guide](3d-animator/references/library.md).
-
-<table>
-<tr><td align="center" width="25%"><img src="docs/styles/cel-shading.jpg" alt="Cel shading animation style made in C++"><br><b>17. Cel shading</b><br><sub>anime-style bands and ink lines</sub></td><td align="center" width="25%"><img src="docs/styles/claymation.jpg" alt="Claymation animation style made in C++"><br><b>18. Claymation</b><br><sub>lumpy clay with finger marks</sub></td><td align="center" width="25%"><img src="docs/styles/watercolour.jpg" alt="Watercolour storybook animation style made in C++"><br><b>19. Watercolour storybook</b><br><sub>washes pooling on paper</sub></td><td align="center" width="25%"><img src="docs/styles/paper-popup.jpg" alt="Pop-up paper animation style made in C++"><br><b>20. Pop-up paper</b><br><sub>cut paper springing open</sub></td></tr>
-<tr><td align="center" width="25%"><img src="docs/styles/linocut.jpg" alt="Reduction linocut animation style made in C++"><br><b>21. Reduction linocut</b><br><sub>a carved block printed in passes</sub></td><td align="center" width="25%"><img src="docs/styles/risograph.jpg" alt="Risograph animation style made in C++"><br><b>22. Risograph</b><br><sub>two grainy spot inks</sub></td><td align="center" width="25%"><img src="docs/styles/pixel-art.jpg" alt="Isometric pixel art animation style made in C++"><br><b>23. Isometric pixel art</b><br><sub>a tiny world on a 2:1 grid</sub></td><td align="center" width="25%"><img src="docs/styles/low-poly.jpg" alt="Low-poly landscape animation style made in C++"><br><b>24. Low-poly landscape</b><br><sub>flat triangles at sunrise</sub></td></tr>
-<tr><td align="center" width="25%"><img src="docs/styles/mesh-gradient.jpg" alt="Mesh gradient animation style made in C++"><br><b>25. Mesh gradient</b><br><sub>a twisting ribbon of colour</sub></td><td align="center" width="25%"><img src="docs/styles/tilt-shift.jpg" alt="Tilt-shift miniature animation style made in C++"><br><b>26. Tilt-shift miniature</b><br><sub>a real street as a toy model</sub></td><td align="center" width="25%"><img src="docs/styles/wet-streets.jpg" alt="Wet streets at night animation style made in C++"><br><b>27. Wet streets at night</b><br><sub>neon on rain-black asphalt</sub></td><td align="center" width="25%"><img src="docs/styles/searchlight-fog.jpg" alt="Searchlight in fog animation style made in C++"><br><b>28. Searchlight in fog</b><br><sub>a beam you can see in the air</sub></td></tr>
-<tr><td align="center" width="25%"><img src="docs/styles/caustics.jpg" alt="Ripple caustics animation style made in C++"><br><b>29. Ripple caustics</b><br><sub>light dancing on a pool floor</sub></td><td align="center" width="25%"><img src="docs/styles/lidar.jpg" alt="LiDAR point cloud animation style made in C++"><br><b>30. LiDAR point cloud</b><br><sub>a scene drawn by a laser scan</sub></td></tr>
-</table>
+**[Browse all 30 built-in styles](docs/built-in-styles.md)** · [Core API](3d-animator/references/styles.md) · [Library guide](3d-animator/references/library.md)
 
 ## How it works
 
@@ -158,6 +162,9 @@ flowchart LR
 | Review | timestamped contact sheets, frame count, loudness | `scripts/review.sh` |
 
 ## Example films
+
+<img src="docs/demo.gif" alt="3D animation rendered in C++: the No Blender Short" width="52%">
+
 
 | Example | What it is | Render it |
 |---|---|---|
