@@ -12,7 +12,7 @@
 [![MIT](https://img.shields.io/badge/license-MIT-F5C542?style=for-the-badge)](LICENSE)
 [![YouTube](https://img.shields.io/badge/YouTube-@UsmanWith--Ai-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@UsmanWith-Ai)
 
-**[Install](#install-in-30-seconds)** · **[Styles](#30-animation-styles)** · **[How it works](#how-it-works)** · **[Examples](#example-films)** · **[FAQ](#faq)**
+**[Install](#install-in-30-seconds)** · **[Styles](#630-style-catalog)** · **[30 built-in styles](#30-animation-styles)** · **[How it works](#how-it-works)** · **[Examples](#example-films)** · **[FAQ](#faq)**
 
 </div>
 
@@ -34,7 +34,8 @@ renders every frame, adds motion graphics, **composes the music in code** and ch
 before it hands you the MP4.
 
 - **Real 3D**: shadows, sunlight through blinds, depth of field, bloom, steam
-- **30 styles**: cel shading, claymation, watercolour, pixel art, low-poly, neon streets, LiDAR and more
+- **30 built-in styles**: cel shading, claymation, watercolour, pixel art, low-poly, neon streets, LiDAR and more
+- **630-style extended catalog**: browse every PeterGPT recipe offline, install the pinned editable C++ source, and adapt individual studies to your story
 - **Directed**: shots cut on the words of your voiceover
 - **Made for Shorts, Reels and TikTok** (9:16) and YouTube (16:9), 60 fps
 - **Original music** synthesised in code, ducked under the narrator, -16 LUFS
@@ -47,9 +48,9 @@ before it hands you the MP4.
 
 ## Install in 30 seconds
 
-**[Download the ready-to-install 3D Animator skill ZIP (v0.1.0)](https://github.com/usmanmahfooz/claude-3d-animator/raw/refs/heads/main/docs/claude-3d-animator-v0.1.0.zip)**
+**[Download the ready-to-install 3D Animator skill ZIP (v0.2.0)](https://github.com/usmanmahfooz/claude-3d-animator/raw/refs/heads/main/docs/claude-3d-animator-v0.2.0.zip)**
 
-The archive contains the `3d-animator/` skill directory, including its C++ engine, styles, workflow references, example scenes, scripts and license notices. Extract it for a local skills directory, or use the upload flow supported by your Claude client. The archive was integrity-checked and the sunlit-room C++ example was compiled and rendered with FFmpeg on Linux.
+The archive contains the `3d-animator/` skill directory, including its C++ engine, styles, workflow references, example scenes, scripts, all 630 extended style recipes and license notices. The extended C++ source is installed separately with one command. Extract it for a local skills directory, or use the upload flow supported by your Claude client. The archive was integrity-checked and the sunlit-room C++ example was compiled and rendered with FFmpeg on Linux.
 
 
 **Claude Code** (Windows, macOS, Linux):
@@ -81,6 +82,26 @@ logo as 3D letters on the counter at the end. Suggest three styles first.
 | Node 18+ *(optional)* | HTML motion-graphics overlays | [HyperFrames](https://www.npmjs.com/package/hyperframes) |
 
 </details>
+
+## 630-style catalog
+
+The complete **PeterGPT C++ 3D Styles** catalog is now integrated as an optional extension. All 630 original recipes are included in the skill for offline browsing; the corresponding editable C++ source and reference stills are installed at a pinned revision on demand. It includes 16 alternate-subject builds where available. The 30 built-in styles remain available and some overlap with this catalog.
+
+[Browse all 630 styles](3d-animator/styles-catalog/CATALOG.md) · [Watch the upstream animation gallery](https://cpp-3d-styles.petergostev.chatgpt.site/) · [Installation and rendering guide](3d-animator/references/style-catalog.md)
+
+```bash
+cd 3d-animator
+python3 scripts/style_catalog.py list
+python3 scripts/style_catalog.py find neon rain reflections
+python3 scripts/style_catalog.py show 503
+python3 scripts/style_catalog.py install
+python3 scripts/style_catalog.py extract 503 ./study-503
+cd study-503
+bash run.sh --preview 76
+bash run.sh
+```
+
+The source installation is optional and excludes movies and audio. Search, recipes, and the catalog work without internet. Each extracted project includes the original MIT license. The extended source is not claimed as original work by this project.
 
 ## 30 animation styles
 
@@ -207,7 +228,7 @@ Yes. The code is MIT licensed and the films you render are yours. Keep the licen
 
 - Made by **UsmanWithAi**: watch the films on [YouTube @UsmanWith-Ai](https://www.youtube.com/@UsmanWith-Ai)
 - Rendering engine and library styles 17-30 from [cpp-3d-styles](https://github.com/petergpt/cpp-3d-styles) by
-  petergpt (MIT, notice kept in [`3d-animator/engine/`](3d-animator/engine))
+  petergpt (MIT, notice kept in [`3d-animator/engine/`](3d-animator/engine)); all 630 catalog recipes and optional extended C++ source likewise come from PeterGPT and contributors ([catalog license](3d-animator/styles-catalog/LICENSE)).
 - Map data: [Natural Earth](https://www.naturalearthdata.com/) (public domain)
 - Brand logos in the overlay example belong to their owners and are shown only as an example
 

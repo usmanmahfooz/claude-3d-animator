@@ -1,6 +1,6 @@
 ---
 name: 3d-animator
-description: Turn Claude into a 3D animator. Write, light, animate and render original 3D films in plain C++ (no Blender, no game engine), add motion-graphics text, score them with music written in code, and review every frame before delivery. Includes 30 animation styles, from cel shading, claymation and watercolour to pixel art, low-poly, neon streets and LiDAR. Use when the user asks for a 3D animation, 3D explainer, 3D map, product or desk scene, Reel/Short/TikTok with 3D, or any "make it in code" film.
+description: Turn Claude into a 3D animator. Write, light, animate and render original 3D films in plain C++ (no Blender, no game engine), add motion-graphics text, score them with music written in code, and review every frame before delivery. Includes 30 built-in styles and a complete 630-style extended C++ catalog (PeterGPT, MIT), from cel shading, claymation and watercolour to pixel art, low-poly, neon streets and LiDAR. Use when the user asks for a 3D animation, 3D explainer, 3D map, product or desk scene, Reel/Short/TikTok with 3D, or any "make it in code" film.
 ---
 
 # 3D Animator
@@ -13,13 +13,19 @@ frame is reproducible and any beat can be changed without touching the rest.
 1. **Story and timing.** Write the script first. If there is a voiceover, generate it, then get word timings
    (Whisper with word timestamps). Every cut, label and accent is placed on those times. See
    [workflow](references/workflow.md).
-2. **Pick a look.** Choose from 30 styles (suggest up to three, recommend one). Styles 1-16 live in the examples
+2. **Pick a look.** Choose from 30 built-in styles or the 630-style extended catalog (suggest up to three, recommend one). Styles 1-16 live in the examples
    ([styles](references/styles.md)); styles 17-30 are complete scenes in `library/` ([library](references/library.md)):
    cel shading, claymation, watercolour, pop-up paper, linocut, risograph, pixel art, low-poly, mesh gradient,
    tilt-shift, wet streets at night, searchlight in fog, caustics and LiDAR. `scripts/library.sh <n>` renders one.
+   Use [extended catalog](references/style-catalog.md) for all 630 upstream recipes. From this skill directory,
+   `python3 scripts/style_catalog.py find <visual terms>`, `show <upstream-ID>` or `list` work offline.
+   Upstream IDs are separate from the built-in 1–30. If using an extended study, install its pinned code
+   cache (with permission for the network download), then `python3 scripts/style_catalog.py extract <ID> <new-dir>`.
+   The extracted source includes its own license, scene recipe and render instructions.
 3. **Build the scene.** Copy the closest example into a new folder and adapt it. The engine is
    [`engine/stage.hpp`](engine/stage.hpp); its API is in [engine notes](references/engine.md). Z is up and the floor
-   is an analytic plane at z = 0.
+   is an analytic plane at z = 0. For an extended catalog study, use its own generated README, C++ entry and
+   render script instead, adapting its geometry and motion to the requested scene. Keep its renderer independent.
 4. **Prove the hardest beat.** Render stills at the key times with `scripts/still.sh` and look at them before any
    long render. Fix framing, light and text there. A material-ID debug view (`DBG=1`) finds invisible geometry.
 5. **Render.** `scripts/render.sh` splits frames across CPU cores. Render at the delivery frame rate directly
