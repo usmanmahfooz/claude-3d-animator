@@ -861,7 +861,7 @@ flowchart LR
 |---|---|---|
 | Script and timing | writes lines, gets word timestamps, places every cut on a word | [workflow](3d-animator/references/workflow.md) |
 | Scene | adapts the closest example: set, light, camera, timing | [engine notes](3d-animator/references/engine.md) |
-| Library look | renders one of styles 17-30, then swaps in your subject | `scripts/library.sh` |
+| Built-in library look | renders a built-in look numbered 17 to 30, then swaps in your subject; these IDs are separate from Style Atlas | `scripts/library.sh` |
 | Preview | renders stills at the key moments before any long render | `scripts/still.sh` |
 | Render | splits frames across CPU cores, 60 fps, near-lossless chunks | `scripts/render.sh` |
 | Text | 3D text in the world, captions and labels as a transparent overlay | [overlays](3d-animator/references/overlays.md) |
