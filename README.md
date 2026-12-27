@@ -87,24 +87,25 @@ bash run.sh
 
 **[Download the ready-to-install 3D Animator skill ZIP (v0.2.0)](https://github.com/usmanmahfooz/claude-3d-animator/raw/refs/heads/main/docs/claude-3d-animator-v0.2.0.zip)**
 
-The archive contains the `3d-animator/` skill directory, including its C++ engine, styles, workflow references, example scenes, scripts, all 630 extended style recipes and license notices. The extended C++ source is installed separately with one command. Extract it for a local skills directory, or use the upload flow supported by your Claude client. The archive was integrity-checked and the sunlit-room C++ example was compiled and rendered with FFmpeg on Linux.
+The 1.2 MB archive contains the `3d-animator/` skill directory, including its C++ engine, styles, workflow references, example scenes, scripts, all 630 extended style recipes and license notices. You do not need to clone the gallery and download its preview media to install the skill. The extended C++ source is installed separately with one command. A fresh extraction was tested on Linux by compiling the sunlit-room example and rendering a 12-frame MP4 with FFmpeg.
 
-
-**Claude Code** (macOS and Linux):
+**Claude Code** (macOS and Linux): Download and extract the ZIP into a new folder, open a terminal in that folder (the one containing `3d-animator/`), then run:
 
 ```bash
-git clone https://github.com/usmanmahfooz/claude-3d-animator
 mkdir -p ~/.claude/skills
-cp -r claude-3d-animator/3d-animator ~/.claude/skills/
+cp -r 3d-animator ~/.claude/skills/
 ```
 
-**Claude Code** (Windows PowerShell):
+**Claude Code** (Windows PowerShell): Download and extract the ZIP into a new folder, open PowerShell in that folder (the one containing `3d-animator`), then run:
 
 ```powershell
-git clone https://github.com/usmanmahfooz/claude-3d-animator
 New-Item -ItemType Directory -Force "$HOME\.claude\skills"
-Copy-Item -Recurse -Force ".\claude-3d-animator\3d-animator" "$HOME\.claude\skills\"
+Copy-Item -Recurse -Force ".\3d-animator" "$HOME\.claude\skills\"
 ```
+
+**Contributors:** If you need the full repository, including the gallery and its preview media, use `git clone https://github.com/usmanmahfooz/claude-3d-animator` instead.
+
+**First render:** Follow the [tested C++ animation quickstart](https://usmanmahfooz.github.io/guides/claude-cpp-animation.html) to compile a scene from your installed skill and render a short MP4.
 
 **Claude.ai or the Claude desktop app:** Open **Plugins** in the sidebar, click **Add**, then **Upload plugin**, and choose the ZIP. If your sidebar says **Customize**, open **Skills**, click **+**, then **Create skill**, then **Upload a skill**. See the [Claude Help Center](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
