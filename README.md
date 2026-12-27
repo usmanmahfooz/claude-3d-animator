@@ -125,7 +125,7 @@ logo as 3D letters on the counter at the end. Suggest three styles first.
 | C++20 compiler | builds the scenes | `g++` 11+ / `clang++` · Windows: `winget install BrechtSanders.WinLibs.POSIX.UCRT` |
 | ffmpeg | encodes and composites | `winget install ffmpeg` · `brew install ffmpeg` · `apt install ffmpeg` |
 | Python 3 + `numpy soundfile Pillow` | music and text assets | `pip install numpy soundfile Pillow` |
-| Node 18+ *(optional)* | HTML motion-graphics overlays | [HyperFrames](https://www.npmjs.com/package/hyperframes) |
+| Node.js 22.19+ *(optional)* | HyperFrames HTML overlays only; not needed for C++ rendering | [HyperFrames setup](https://github.com/heygen-com/hyperframes) |
 
 </details>
 
