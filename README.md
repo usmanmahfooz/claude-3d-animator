@@ -45,6 +45,12 @@ Two real C++ animation studies, rendered locally from editable source. No video 
 </tr>
 </table>
 
+## Reusable character library
+
+**Anime Lady (Lady Motion)** is a separate animated C++17 vector character with a complete copyable recipe, 10-second performance, transparent outputs and the original source. [Watch the character and copy the exact recipe](https://usmanmahfooz.github.io/claude-3d-animator/characters/anime-lady/) · [Source and build instructions](characters/anime-lady/REPRODUCE.md) · [Download the source-only ZIP](docs/characters/anime-lady/anime-lady-source.zip).
+
+The original modular source and single-file build produced identical SVG frames across all four default modes. This character is separate from the 630 extended style IDs.
+
 ## 630-style catalog
 
 From realistic cinematography to handcrafted materials, anime, sci-fi, product films, 3D typography and abstract motion design.

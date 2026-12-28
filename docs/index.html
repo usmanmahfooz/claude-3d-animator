@@ -51,7 +51,7 @@
 <script src="gallery/app.js?v=6" defer></script>
 <script src="gallery/motion.js?v=2" defer></script>
 <script src="gallery/explorer.js?v=6" defer></script>
-</head>
+<style>.atlas-footer{flex-wrap:wrap}.atlas-footer a{white-space:nowrap}.atlas-footer a:first-child{white-space:normal;max-width:100%}</style></head>
 <body class="mode-immersive">
 <a class="skip-link" id="skip-content" href="#atlas-title">Skip to content</a>
 <section id="immersive" class="immersive" aria-label="Interactive visual atlas">
@@ -73,7 +73,7 @@
       <div class="dock-divider"></div><label class="sr-only" for="atlas-group">Group styles by</label><select id="atlas-group" aria-label="Group by"><option value="family">Visual world</option><option value="mood">Mood</option><option value="collection">Collection</option></select><label class="sr-only" for="atlas-world-focus">Focus a group</label><select id="atlas-world-focus" aria-label="Focus a group" hidden><option value="">All groups</option></select>
     </div><button id="atlas-shuffle" type="button" class="dock-round dock-gold" title="Surprise me" aria-label="Open random style"><svg viewBox="0 0 24 24"><path d="M3 7h3c6 0 6 10 12 10h3m-4-4 4 4-4 4M3 17h3c2 0 3-1 4-3m4-4c1-2 2-3 4-3h3m-4-4 4 4-4 4"/></svg></button>
   </div>
-  <div class="atlas-footer"><a href="https://usmanmahfooz.github.io/#about">Designed by Usman Mahfooz (UsmanWithAi)</a><a href="lite.html">LITE GALLERY ↗</a><a href="https://github.com/usmanmahfooz/claude-3d-animator">SOURCE ↗</a></div>
+  <div class="atlas-footer"><a href="https://usmanmahfooz.github.io/#about">Designed by Usman Mahfooz (UsmanWithAi)</a><a href="lite.html">LITE GALLERY ↗</a><a href="characters/anime-lady/" aria-label="Anime Lady character library">CHARACTERS ↗</a><a href="https://github.com/usmanmahfooz/claude-3d-animator">SOURCE ↗</a></div>
 </section>
 <header class="site-header">
   <a class="brand" href="./" aria-label="Claude 3D Animator home"><img src="gallery/mark.svg" width="42" height="42" alt=""><span><strong>CLAUDE<span class="brand-accent"> / 3D</span></strong><small>ANIMATOR BY USMAN MAHFOOZ</small></span></a>
@@ -126,7 +126,7 @@
     <div class="load-row"><button class="secondary load-more" id="load-more" type="button" hidden>Load more styles <span>↓</span></button><span id="shown"></span></div>
   </section>
 </main>
-<footer><div><strong>CLAUDE / 3D ANIMATOR</strong><p>Created by Usman Mahfooz (UsmanWithAi) for code-first animation.</p></div><div><a href="https://github.com/usmanmahfooz/claude-3d-animator">GitHub repository</a><a href="https://github.com/usmanmahfooz/claude-3d-animator/blob/main/3d-animator/references/style-catalog.md">Source and installation</a><a href="gallery/LICENSE">MIT style library notice</a><a href="https://usmanmahfooz.github.io/#about">About Usman Mahfooz</a><a href="https://www.youtube.com/@UsmanWith-Ai">UsmanWithAi on YouTube</a></div><small>Independent community skill. Claude is an Anthropic product. Reference styles are from an MIT-licensed upstream library; the number of animated previews is updated from the published manifest.</small></footer>
+<footer><div><strong>CLAUDE / 3D ANIMATOR</strong><p>Created by Usman Mahfooz (UsmanWithAi) for code-first animation.</p></div><div><a href="https://github.com/usmanmahfooz/claude-3d-animator">GitHub repository</a><a href="https://github.com/usmanmahfooz/claude-3d-animator/blob/main/3d-animator/references/style-catalog.md">Source and installation</a><a href="characters/anime-lady/">Character library: Anime Lady</a><a href="gallery/LICENSE">MIT style library notice</a><a href="https://usmanmahfooz.github.io/#about">About Usman Mahfooz</a><a href="https://www.youtube.com/@UsmanWith-Ai">UsmanWithAi on YouTube</a></div><small>Independent community skill. Claude is an Anthropic product. Reference styles are from an MIT-licensed upstream library; the number of animated previews is updated from the published manifest.</small></footer>
 <dialog id="detail" aria-labelledby="detail-title">
   <div class="detail-head"><div><div class="eyebrow" id="detail-kicker">STYLE</div><h2 id="detail-title" tabindex="-1"></h2></div><button id="close-detail" class="icon-btn" type="button" aria-label="Close style details">×</button></div>
   <div class="detail-layout"><div class="detail-preview-column"><div id="detail-media" class="detail-media"></div><div class="media-controls"><button id="toggle-play" class="primary" type="button">Play preview</button><button id="detail-save" class="secondary" type="button">Save style</button><button id="copy-recipe" class="secondary" type="button">Copy recipe</button></div><p id="detail-note" class="muted" role="status" aria-live="polite"></p><div id="palette" class="palette" aria-label="Reference color palette"></div></div>
