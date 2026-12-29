@@ -1,0 +1,2029 @@
+# LadyRunner source kit
+
+Start here. This package contains the supplied editable C++17 rig, Python export helper, Windows scripts, reference art and optional voice/mix stems. It omits prebuilt executables, the Windows rasterizer, pre-rendered MOV files and showcase MP4. Read the original README.md for camera, motion and action details, but build the binaries first. No separate character/artwork license was included; existing project notices remain unchanged. Do not assume redistribution rights for third-party artwork beyond the owner's permission.
+
+## Build from source
+
+Linux / macOS with a compatible C++17 compiler (run in this folder):
+
+```sh
+cd Source
+g++ -std=c++17 -O2 main.cpp -o animate
+g++ -std=c++17 -O2 track.cpp -o track
+g++ -std=c++17 -O2 model_sheet.cpp -o sheet
+for t in check check_flow check_views; do g++ -std=c++17 -O2 "$t.cpp" -o "$t" && "./$t" || exit 1; done
+python -m venv .venv
+.venv/bin/python -m pip install resvg-py==0.6.0
+.venv/bin/python render.py runfront Front.mov --fps 60
+.venv/bin/python render.py runrear Rear.mov --fps 60
+.venv/bin/python render.py runleft Left.mov --fps 60
+.venv/bin/python render.py runright Right.mov --fps 60
+.venv/bin/python render.py views All-angles.mp4
+```
+
+FFmpeg must be on PATH. Use fresh output paths. For a lower-memory test add `--width 360 --fps 12 --jobs 2` for a vertical view. For the landscape showcase use a width divisible by 32, for example 640. With Windows MinGW, from the LadyRunner folder run `./Build.ps1`, then install resvg-py 0.6.0 for your Python environment and use `./Render.ps1`. Windows commands were not independently run here.
+
+## Verified
+
+The supplied C++17 sources compiled on Linux. All three original test executables passed. Frame generation produced 120 SVGs for each of four fixed-angle, 2-second run cycles at 60 fps (480 total) and 720 SVGs for the 12-second showcase. The run-view test checks exactly matching loop endpoints at t=0 and t=2, finite SVG values and changing poses. These are fixed-angle procedural 2D drawings, not a rotatable 3D mesh. No TTS model is needed for the silent running views. The optional voiced-film assets and scripts do not imply the local Qwen model is bundled.
+
+Use the full C++ source and preserve the original named paths and pose math. Do not recreate the character by description alone. The former 10-second source demo and earlier character recipe remain separate.
+
+# Exact C++ source files
+Create each file under Source using the following literal contents. Use the ZIP for original byte encoding, optional media and scripts.
+
+===== Actions.hpp =====
+#pragma once
+#include "Scene.hpp"
+#include <array>
+namespace lady {
+namespace motion {
+using std::sin; using std::cos; using std::ostream;
+struct V{double x,y;};
+inline V operator+(V a,V b){return {a.x+b.x,a.y+b.y};}
+inline V operator-(V a,V b){return {a.x-b.x,a.y-b.y};}
+inline V operator*(V a,double s){return {a.x*s,a.y*s};}
+inline ostream& operator<<(ostream& o,V v){return o<<v.x<<" "<<v.y<<" ";}
+inline V perp(V d){return {d.y,-d.x};}
+inline V dir(double degrees){double u=degrees*pi/180;return {sin(u),cos(u)};}
+inline double length(V d){return std::hypot(d.x,d.y);}
+inline V normal(V d){return d*(1/std::max(.001,length(d)));}
+inline double frac(double t){return t-std::floor(t);}
+inline double mix(double a,double b,double u){return a+(b-a)*u;}
+inline void group(ostream& o,V v,double r=0){o<<"<g transform='translate("<<v<<") rotate("<<r<<")'>";}
+inline V local(V a,V axis,double u,double v){return a+axis*u+perp(axis)*v;}
+// Local hand points along +x. Individual fingertips spread and curl around the palm.
+inline void hand(ostream& o,V w,double angle,double curl,double spread,bool flip){
+    group(o,w,angle);
+    o<<"<g transform='scale(1 "<<(flip?-1:1)<<")' stroke='#7f4d58' stroke-width='3.2' stroke-linejoin='round' fill='url(#skin)'>";
+    const double sizes[]={61,78,86,78};
+    for(int i=0;i<4;i++){
+        double y=31-i*21, l=sizes[i]*(1-.81*curl),dy=(1.5-i)*13*spread+curl*19;
+        o<<"<path d='M59 "<<y-13<<" Q"<<77+l*.46<<" "<<y-13+dy*.3<<" "<<75+l<<" "<<y-9+dy
+         <<" q18 9 0 19 L69 "<<y+12<<"Z'/>";
+    }
+    o<<"<path d='M-38 -35Q18 -37 46 -44L76 -41Q91 -25 87 4L80 41Q46 55 7 38L-36 34Z'/>"
+      <<"<path stroke='none' fill='#f9dfd6' d='M46 -41L88 -40L81 39L53 44Z'/>"
+      <<"<path d='M8 -33Q41 -55 63 "<<-72+curl*49<<" Q81 "<<-82+curl*57<<" 87 "<<-64+curl*52
+      <<" L66 "<<-33+curl*44<<" Q53 -14 32 -9'/>"
+      <<"<path fill='none' stroke='#dfa8a5' d='M49 11Q62 9 69 25'/></g></g>";
+}
+// The sleeve hangs under both bones. Its loose corner follows the wrist with a delay.
+inline void arm(ostream& o,V shoulder,V elbow,V wrist,double palm,double curl,double wave,bool far=false,bool flip=false){
+    V a=normal(elbow-shoulder),b=normal(wrist-elbow);
+    V n=perp(a),m=perp(b);
+    V tip=elbow+V{-72+wave,361+.12*wave};
+    if(far)o<<"<g opacity='1'>";
+    o<<"<path fill='url(#cloud)' stroke='#303955' stroke-width='4' d='M"<<shoulder+n*106
+     <<" C"<<shoulder+n*111-a*158<<shoulder-n*116-a*149<<shoulder-n*108
+     <<" Q"<<elbow-n*143<<tip<<" Q"<<elbow+n*156<<shoulder+n*106<<"Z'/>"
+     <<"<path fill='#597ba3' opacity='.55' d='M"<<shoulder-a*48<<" Q"<<elbow-n*106<<tip<<" L"<<elbow+n*30<<"Z'/>";
+    hand(o,wrist,palm,curl,1-curl,flip);
+    V u=wrist-b*18+m*83,v=wrist-b*18-m*83;
+    V top=u,bot=v;
+    o<<"<path fill='url(#cloud)' stroke='#303955' stroke-width='4' d='M"<<top<<" Q"<<elbow+V{-12,-98}<<elbow+V{-92,-41}
+     <<" Q"<<elbow+V{-149+wave*.4,128}<<tip<<" Q"<<elbow+V{79,222}<<bot<<"Z'/>"
+     <<"<path fill='#5f83a8' opacity='.56' d='M"<<top-b*24<<" Q"<<elbow+V{14,128}<<elbow+V{-111,68}
+     <<" Q"<<elbow+V{0,187}<<top-b*24<<" M"<<bot<<" Q"<<elbow+V{-52,263}<<tip<<" L"<<elbow+V{115,150}<<"Z'/>"
+     <<"<path fill='#eaf4ff' stroke='#32405b' stroke-width='4' d='M"<<u<<'L'<<v<<'L'<<v-b*60<<'L'<<u-b*60<<"Z'/>"
+     <<"<path stroke='#6386a8' stroke-width='6' d='M"<<u-b*46<<" L"<<v-b*46<<"'/>";
+    if(far)o<<"</g>";
+}
+} // motion
+} // lady
+#include "Profiles.hpp"
+
+===== END Actions.hpp =====
+
+===== Face.hpp =====
+#pragma once
+#include "Layers.hpp"
+#include <algorithm>
+#include <cmath>
+#include <ostream>
+#include <iomanip>
+namespace lady {
+constexpr double pi = 3.141592653589793;
+inline double unit(double x){ return std::clamp(x,0.,1.); }
+inline double ease(double x){ x=unit(x); return x*x*(3-2*x); }
+inline double ramp(double t,double a,double b){ return ease((t-a)/(b-a)); }
+inline double hold(double t,double a,double b,double fade){
+    return ramp(t,a-fade,a)*(1-ramp(t,b,b+fade));
+}
+struct Pose {
+    double lids=0, jaw=0, smile=0, worry=0, gaze=0, tilt=0, wind=1;
+    double round=0, surprise=0, lookY=0, nod=0, breath=1;
+};
+// Ten-second looping performance. All secondary motion uses absolute time.
+inline Pose demo(double seconds){
+    double t=std::fmod(seconds,10.), a=t*pi/5;
+    Pose p;
+    for(double at : {1.10, 3.37, 5.07, 5.39, 7.70, 9.13})
+        p.lids=std::max(p.lids,hold(t,at,at+.036,.085)*(1-ramp(t,at+.02,at+.24)*.12));
+    p.smile=.18+.7*hold(t,1.65,3.19,.62)+.81*hold(t,7.58,8.85,.67);
+    p.worry=.91*hold(t,5.2,6.25,.63);
+    p.surprise=.88*hold(t,4.28,4.59,.32);
+    p.gaze=-.8*hold(t,.38,1.13,.14)+.76*hold(t,3.38,4.73,.13)-.59*hold(t,5.34,6.1,.16);
+    p.lookY=.62*hold(t,5.17,6.19,.29)-.3*hold(t,4.06,4.76,.21);
+    p.tilt=1.2*std::sin(2*a)-4.1*hold(t,1.4,2.54,.79)+4.7*hold(t,4.03,5.66,.98)-2.8*hold(t,7.42,8.42,.78);
+    p.nod=6*hold(t,5.26,6.12,.37)+9*hold(t,7.68,7.76,.28)-3*hold(t,4.23,4.55,.21);
+    // Syllable peaks, lengths, mouth opening and rounding.
+    constexpr double cues[][4]={{1.48,.17,.68,.3},{1.74,.15,.44,.6},{2.02,.22,.86,.08},
+        {2.24,.13,.42,.1},{2.57,.19,.66,.88},{2.84,.18,.4,.13},{3.12,.23,.52,.32},
+        {4.34,.36,.44,1},{5.58,.17,.52,.23},{5.82,.20,.8,.64},{6.18,.24,.63,.28},
+        {6.42,.16,.42,.9},{6.72,.2,.82,.31},{7,.2,.57,.1},{7.27,.21,.52,.17},
+        {8.11,.22,.73,.1},{8.40,.21,.47,.5},{8.66,.21,.44,.06}};
+    for(auto& c:cues){
+        double f=ease(1-std::abs(t-c[0])/c[1]);
+        p.jaw+=c[2]*f; p.round+=c[3]*f;
+    }
+    return p;
+}
+namespace detail {
+using std::sin;
+using std::cos;
+using std::ostream;
+inline void mirror(ostream& o,int side){
+    o<<(side==1?"<g>":"<g transform='translate(800 0) scale(-1 1)'>");
+}
+inline void eye(ostream& o, const Pose& p, int side){
+    mirror(o,side);
+    double open=(1-p.lids)*(1-.17*p.smile+.24*p.surprise-.07*p.worry);
+    double high=437-95*open-8*p.smile;
+    double low=437+9*open-13*p.smile;
+    double outer=398-14*open-6*p.smile, inner=402;
+    double brow=340-22*p.worry-16*p.surprise+3*p.smile;
+    double browMid=291-17*p.surprise+9*p.worry-6*p.smile;
+    o<<"<ellipse cx='274' cy='469' rx='70' ry='41' fill='url(#rose)' opacity='"<<.72+.28*p.smile<<"'/>"
+     <<"<path fill='#473239' d='M244 340Q268 "<<browMid<<" 358 "<<brow<<" Q284 "<<browMid+32<<" 244 340'/>"
+     <<"<path fill='none' stroke='#ae716e' stroke-width='2' opacity='"<<.32+.67*(1-p.lids)
+     <<"' d='M245 "<<outer-11<<" Q277 "<<high-5<<" 353 "<<inner-26<<"'/>";
+    const char* id=side==1?"leftLid":"rightLid";
+    o<<"<defs><path id='shape"<<id<<"' d='M247 "<<outer<<" Q295 "<<high<<" 356 "<<inner
+     <<" Q301 "<<low<<" 247 "<<outer<<"Z'/><clipPath id='"<<id<<"'><use href='#shape"<<id<<"'/></clipPath></defs>";
+    if(open>.025){
+        o<<"<use href='#shape"<<id<<"' fill='#fffcff'/><g clip-path='url(#"<<id<<")'>"
+         <<"<g transform='translate("<<side*14*p.gaze<<" "<<p.lookY*11<<")'>"
+         <<R"_(<circle cx="301" cy="389" r="31.6" fill="url(#eye)" stroke="#2a2236" stroke-width="2"/>
+<ellipse cx="301" cy="390" rx="14" ry="20" fill="#242036"/>
+<path fill="#ceeaff" d="M276 396Q299 425 325 397Q306 433 276 396"/>
+<circle cx="282" cy="382" r="8" fill="white"/><circle cx="317" cy="401" r="4" fill="white"/>
+<circle cx="288" cy="403" r="1.7" fill="#fcfeff"/></g></g>)_";
+    }
+    o<<"<path fill='#171321' d='M356 "<<inner<<" Q295 "<<high+6<<" 251 "<<outer+6
+     <<" L226 "<<outer-13<<" L246 "<<outer-6<<" L235 "<<outer-23<<" L256 "<<outer-9
+     <<" Q304 "<<high-13<<" 356 "<<inner<<"'/>"
+     <<"<path fill='none' stroke='#573446' stroke-width='2' d='M249 "<<outer+1<<" Q268 "<<.5*(outer+low)+3<<" 287 "<<.38*outer+.46*low+.16*inner<<"'/>"
+     <<"<circle cx='265' cy='430' r='2' fill='#734954'/></g>";
+}
+inline void mouth(ostream& o, const Pose& p){
+    double j=p.jaw, r=p.round, w=46+11*p.smile-22*r-4*p.worry;
+    double corner=537-10*p.smile+9*p.worry, top=534-9*j, bottom=539+37*j;
+    o<<"<g transform='translate(400 0) scale("<<w/46<<" 1)'>"
+     <<"<path fill='#dc8487' d='M-47 "<<corner<<" Q-15 "<<top-10<<" 0 "<<top-6
+     <<" Q15 "<<top-10<<" 47 "<<corner<<" Q0 "<<bottom+25+21*j<<" -47 "<<corner<<"'/>"
+     <<"<defs><path id='opening' d='M-46 "<<corner<<" C-26 "<<top<<" -13 "<<top<<" 0 "<<top
+     <<" C13 "<<top<<" 26 "<<top<<" 46 "<<corner<<" C23 "<<bottom<<" -23 "<<bottom<<" -46 "<<corner<<"Z'/>"
+     <<"<clipPath id='mouthClip'><use href='#opening'/></clipPath></defs>"
+     <<"<use href='#opening' fill='#73273e'/>";
+    if(j>.075){
+        o<<"<g clip-path='url(#mouthClip)'><ellipse cx='0' cy='"<<bottom-4<<"' rx='29' ry='"<<19*j<<"' fill='#ed8091'/>"
+         <<"<path fill='#ffeae2' d='M-36 512H36V"<<top+4*j<<" Q0 "<<top+11*j<<" -36 "<<top+4*j<<"Z'/></g>";
+    }
+    o<<"<ellipse cx='-5' cy='"<<.25*corner+.75*bottom+7-5*j<<"' rx='11' ry='1.7' fill='#fff3f0'/></g>";
+}
+inline void headStart(ostream& o,const Pose& p){
+    o<<"<g transform='translate(0 "<<p.nod<<") rotate("<<p.tilt<<" 400 555)'>";
+}
+inline void rear(ostream& o,double a,const Pose& p){
+    headStart(o,p);
+    for(int s : {1,-1}){
+        mirror(o,s);
+        double x=s*(p.wind*(41*sin(2*a-.81)+21*sin(3*a+s*.4))+7*p.tilt);
+        o<<"<path fill='url(#hair)' stroke='#12111d' stroke-width='3' d='M401 82Q324 23 242 104C125 168 174 390 "
+         <<98+.4*x<<" 646 Q"<<73+.6*x<<" 805 "<<x-32<<" 975 Q"<<x+86<<" 836 "<<120+.66*x<<" 697L"<<x+30<<" 1050H401Z'/>"
+         <<"<path fill='#45475b' d='M183 390Q"<<157+.35*x<<" 737 "<<78+.8*x<<" 810Q"<<142+.35*x<<" 712 183 390M219 425L"
+         <<163+.7*x<<" 776L"<<191+.5*x<<" 699Z'/>"
+         <<"<path fill='none' stroke='#202030' stroke-width='2' d='M178 350Q"<<132+.45*x<<" 720 "<<x+12<<" 894'/></g>";
+    }
+    o<<"</g>";
+}
+// Tapered strands sampled from root to tip. Head roll is progressively
+// countered by gravity. The wind phase lags farther down the strand.
+inline void lock(ostream& o,double a,const Pose& p,int s,int strand){
+    const double length=(s==1?1045:957)-strand*95;
+    auto point=[&](double u,double edge){
+        double phase=2*a-3.6*u+s*.31+.44*strand;
+        double breeze=p.wind*(69*sin(phase)+28*sin(3*a-5*u+.9*s)+15*sin(5*a-7*u));
+        double x=229+23*sin(u*4.1)-201*std::pow(u,3.1)+s*u*u*(breeze+p.tilt*15.1)
+                 +s*10*u*sin(2*a-1.2)+strand*(strand==1?56:-44)*u*u;
+        double width=strand==0?(7+25*sin(pi*std::pow(u,1.4)))*(1-std::pow(u,6)):1.6*(1-u);
+        o<<x+edge*width<<" "<<395+length*u-13*u*u*p.wind*sin(phase)<<" ";
+    };
+    o<<"<path fill='"<<(strand?"#171622":"url(#hair)")<<"' stroke='#151421' stroke-width='"<<(strand?.6:2.)<<"' d='M";
+    for(int k=0;k<=48;k++) point(k/48.,-1);
+    for(int k=48;k>=0;k--) point(k/48.,1);
+    o<<"Z'/>";
+    if(!strand){
+        o<<"<path fill='#515367' opacity='.83' d='M";
+        for(int i=0;i<=24;i++) point(.13+i*.018,-.6+.49*sin(i*pi/24));
+        for(int i=24;i>=0;i--) point(.13+i*.018,-.6);
+        o<<"Z'/>";
+    }
+}
+inline void face(ostream& o,double a,const Pose& p){
+    headStart(o,p);
+    o<<R"_(<use href="#ear"/><use href="#ear" transform="translate(800 0) scale(-1 1)"/>)_";
+    double chin=628+8*p.jaw;
+    o<<"<path fill='url(#skin)' stroke='#4a313e' stroke-width='3' d='M400 130Q164 125 225 445C238 521 338 600 387 "<<chin
+     <<" Q400 "<<chin+6<<" 413 "<<chin<<" C462 600 562 521 575 445Q636 125 400 130Z'/>"<<art::nose<<"<path fill='#171622' d='M395 101H405V204L400 206L395 204Z'/>";
+    eye(o,p,1); eye(o,p,-1); mouth(o,p);
+    for(int s:{1,-1}){
+        mirror(o,s);
+        for(int k:{1,2,0})lock(o,a,p,s,k);
+        double swing=s*(-p.tilt+3.4*sin(4*a-.35)+p.wind*2.3*sin(3*a+.17*s));
+        o<<"<use href='#locks'/><use href='#pendant' transform='rotate("<<swing<<" 214 485)'/></g>";
+    }
+    o<<"</g>";
+}
+} // namespace detail
+} // namespace lady
+
+===== END Face.hpp =====
+
+===== Film.hpp =====
+#pragma once
+#include "RunViews.hpp"
+namespace lady::motion {
+enum class Action{Idle,Walk,Run,Wave,Wait,Reach,Chase,Film,Side,Back,BackWalk,BackRun,
+    Flow,StartWalk,CruiseWalk,WalkToRun,CruiseRun,RunToWalk,WalkToStop,
+    RunFront,RunRear,RunLeft,RunRight};
+inline bool isRunView(Action a){return a>=Action::RunFront && a<=Action::RunRight;}
+inline bool isFlow(Action a){return a>=Action::Flow && a<=Action::WalkToStop;}
+struct Window{double from,seconds;};
+inline Window window(Action a){
+    switch(a){
+        case Action::StartWalk: return {0,3};
+        case Action::CruiseWalk: return {3,2};
+        case Action::WalkToRun: return {5,2};
+        case Action::CruiseRun: return {7,2};
+        case Action::RunToWalk: return {9,2};
+        case Action::WalkToStop: return {13,3};
+        default: return {0,16};
+    }
+}
+inline double flowTime(Action a,double t){
+    auto clip=window(a);
+    return clip.from+std::clamp(t,0.,clip.seconds);
+}
+inline double travelX(Action a,double t,bool left=false){
+    double d=flow::distance(flowTime(a,t))-flow::distance(window(a).from);
+    return left?-d:d;
+}
+inline Pose perform(double t, Pose p={}){
+    for(double at:{.68,3.42,5.27,7.72,10.17,11.42,13.42,14.91})
+        p.lids=std::max(p.lids,hold(t,at,at+.038,.078));
+    p.tilt+=2.4*flow::impulse(t,.43,1.27)-2.1*flow::impulse(t,14.56,15.5);
+    p.smile+=.14+.18*hold(t,14.9,15.49,.38);
+    return p;
+}
+constexpr double flowScale=1.51;
+inline double duration(Action a){
+    if(isRunView(a))return 2;
+    if(isFlow(a))return window(a).seconds;
+    if(a==Action::Film||a==Action::Chase)return 15;
+    return a==Action::Walk||a==Action::Run||a==Action::BackWalk||a==Action::BackRun?2:4;
+}
+inline void gesture(ostream& o,Action act,double t,Pose p){
+    double a=t*pi/2;
+    // Arms behind the body on the left, in front on the right.
+    o<<art::defs;
+    arm(o,{307,458},{217,784},{189+24*sin(a),1108},102+5*sin(a),.32,14*sin(a),true,true);
+    // draw() normally emits its own defs; emit them only once.
+    std::ostringstream body;draw(body,t,p,false);
+    auto svg=body.str();
+    o<<svg.substr(svg.find("</defs>")+7);
+    bool palm=act==Action::Reach;
+    double v=act==Action::Idle?0:hold(t,palm?.7:.52,palm?2.82:2.62,palm?.68:.47);
+    double wag=act==Action::Wave?sin(3*a)*22*v:0;
+    V elbow={772+65*v,791-45*v};
+    double fore=12+v*(palm?101:149)+wag*.36;
+    V wrist=elbow+dir(fore)*(320-49*v);
+    arm(o,{686,458},elbow,wrist,mix(84,palm?-9:-85,v)+wag,.35*(1-v),36*sin(a-.3));
+}
+inline void moth(ostream& o,V pos,double t,double size){
+    group(o,pos,6*sin(t*7));
+    o<<"<g transform='scale("<<size<<")'><circle r='115' fill='url(#ember)'/>";
+    for(int s:{1,-1})o<<"<g transform='scale("<<s*(.56+.41*sin(34*t))<<" 1)'><path fill='#ffd685' stroke='#fff5c3' stroke-width='2' d='M0 0Q10 -46 46 -38Q46 -4 11 -1Q37 4 22 19Q6 21 0 0'/><path fill='#fffde3' d='M4 -3Q19 -30 34 -29Z'/></g>";
+    o<<"<ellipse rx='3' ry='14' fill='#fffce0'/></g></g>";
+}
+inline void animate(ostream& o,Action action,double t,Pose p={},bool left=false){
+    bool film=action==Action::Film, story=film||action==Action::Chase;
+    Action act=story?(t<3.5?Action::Wait:t<7.5?Action::Walk:t<12.5?Action::Run:Action::Reach):action;
+    double localT=story?t-(t<3.5?0:t<7.5?3.5:t<12.5?7.5:12.5):t;
+    bool run=act==Action::Run,move=run||act==Action::Walk;
+    double phase=localT*(run?1.5:1.),scale=move?(run?.595:.673):.72;
+    double track=move?localT*Beat{run?Pace::Run:Pace::Walk,localT}.velocity()*2.34*scale:0;
+    double x=run?535:528,y=1795-2350*scale;
+    double zoom=act==Action::Reach?.81:.81;
+    V anchor={act==Action::Reach?392.:398.,129};
+    o<<R"_(<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">)_";
+    if(film){
+        landscape(o,t*pi/5,move?0:.65,track);petals(o,t,0);
+        if(move){
+            for(double u=-341-std::fmod(track,341.);u<1110;u+=341)
+                o<<"<path d='M"<<u<<" 1674v246' stroke='#776c81' stroke-width='6' opacity='.33'/>";
+            o<<"<ellipse cx='"<<x<<"' cy='1797' rx='331' ry='27' fill='#141627' opacity='.62'/>";
+        }
+    }
+    if(left)o<<"<g transform='translate(1080 0) scale(-1 1)'>";
+    if(isRunView(act)){
+        auto view=RunView(int(act)-int(Action::RunFront));
+        double center=view==RunView::Right?566:view==RunView::Left?514:540;
+        o<<"<g transform='translate("<<center<<" 1776) scale("<<flowScale<<") translate(0 -1004)'>";
+        runView(o,view,t,p);
+        o<<"</g>";
+    }else if(isFlow(act)){
+        double time=flowTime(act,t);
+        o<<"<g transform='translate(566 1776) scale("<<flowScale<<") translate(0 -1004)'>";
+        sidePose(o,{Pace::Flow,time},perform(time,p));
+        o<<"</g>";
+    }else if(act==Action::Side||act==Action::Back||act==Action::BackWalk||act==Action::BackRun){
+        Pace speed=act==Action::BackRun?Pace::Run:act==Action::BackWalk?Pace::Walk:Pace::Rest;
+        o<<"<g transform='translate(540 42) scale(1.815)'>";
+        if(act==Action::Side)sidePose(o,{speed,t},p,left);
+        else backPose(o,{speed,t});
+        o<<"</g>";
+    }else
+    if(move){
+        o<<"<g transform='translate("<<x<<" "<<y<<") scale("<<scale<<")'>";
+        travel(o,phase,run,p);o<<"</g>";
+        if(film)moth(o,{907+72*sin(t*4),508+69*sin(t*4.25)},t,.8);
+    }else{
+        if(film)o<<"<g transform='translate("<<anchor<<") scale("<<zoom<<") translate(-500 0)'>";
+        else o<<"<g transform='translate("<<((act==Action::Reach||act==Action::Wave||act==Action::Wait)?470:540)<<" 60) scale(.75) translate(-500 0)'>";
+        gesture(o,act,localT,p);
+        if(film){
+            if(act==Action::Reach){
+                double landing=ramp(localT,0,.94);
+                moth(o,{mix(1410,1160,landing),mix(247,566,landing)+47*sin(7*localT)*(1-landing)},t,1.12);
+            }else moth(o,{1137+55*sin(t*2.6),269+87*sin(t*3.6)},t,1);
+        }
+        o<<"</g>";
+    }
+    if(left)o<<"</g>";
+    if(film)petals(o,t,1);
+    o<<"</svg>";
+}
+}
+
+
+
+
+
+
+===== END Film.hpp =====
+
+===== Footsteps.hpp =====
+#pragma once
+namespace lady::motion {
+namespace flow {
+// One entry per heel strike. The first two entries are the planted
+// feet in the opening pose. The last two remain planted at the end.
+struct Contact { double x,release,heel,toe; };
+inline const Contact& landing(int index){
+    static const auto steps=[]{
+        std::array<Contact,33> a{};
+        a[0]={-21,1.085,0,22};
+        a[1]={25,1.615,0,27};
+        for(int j=2;j<31;++j){
+            double p=(j+1)*.5,lo=0,hi=16;
+            for(int k=0;k<46;k++){
+                double t=(lo+hi)*.5;
+                if(phase(t)<p)lo=t;else hi=t;
+            }
+            double r=fast(hi),stance=fast(hi+.15);
+            a[j]={distance(hi)+mix(179,116,r),p+mix(.615,.365,stance),
+                  mix(-16,-5,r),mix(46,42,stance)};
+        }
+        a[2].x-=46; a[2].heel=-11;
+        a[30].x-=21; a[30].toe=31;
+        a[31]={distance(16)+25,100,-12,0};
+        a[32]={distance(16)-21,100,-4,0};
+        return a;
+    }();
+    return steps[index];
+}
+struct ContactPose {V foot; double roll; bool planted; double anchor;};
+inline ContactPose sample(Beat b,double shifted){
+    // The far foot starts half a cycle ahead of the near foot.
+    int side=shifted-b.phase()>.25;
+    double p=b.phase();
+    int index=std::clamp(int(std::floor(shifted))*2-side-1,1-side,31+side);
+    const auto& a=landing(index);
+    double from=(index+1)*.5, x=a.x-distance(b.t);
+    if(p<=a.release){
+        double angle=a.heel*(1-ramp(p,from,from+mix(.127,.068,unit((.615-a.release+from)*4))))
+                    +a.toe*ramp(p,a.release-(index<2?.132:.187),a.release);
+        return {pivot(angle)+V{x,0},angle,true,a.x};
+    }
+    const auto& next=landing(index+2);
+    double u=unit((p-a.release)/(from+1-a.release));
+    double r=unit((.615-a.release+from)*4);
+    if(index<2)r=0;
+    // Reuse the two steady-state recovery arcs, parameterized by swing
+    // progress. Reconstruct horizontal travel between fixed world anchors.
+    auto swing=[&](Pace mode){
+        Beat ref{mode,0};
+        double q=mix(ref.support(),1.,u);
+        Step s=footfall(ref,q);
+        V base=pivot(s.roll);
+        double advance=(s.foot.x-base.x-(ref.sprint()?116:179))/ref.stride()+q;
+        return std::array<double,3>{advance,base.y-s.foot.y,s.roll};
+    };
+    auto w=swing(Pace::Walk),v=swing(Pace::Run);
+    double advance=mix(w[0],v[0],r), lift=mix(w[1],v[1],r);
+    double scale=unit((next.x-a.x)/590.);
+    double roll=mix(w[2],v[2],r)*scale+
+        (a.toe-scale*mix(46,42,r))*(1-ease(u))+
+        (next.heel-scale*mix(-16,-5,r))*ease(u);
+    if(index<2||index>=30){
+        advance=ease(u);
+        lift*=.53+.47*scale;
+    }
+    return {pivot(roll)+V{x+advance*(next.x-a.x),-lift},roll,false,0};
+}
+}
+inline Step flowStep(Beat b,double phase){
+    auto contact=flow::sample(b,phase);
+    double q=frac(phase),r=b.runMix(),strength=b.activity();
+    V hip{b.pelvicX()+strength*mix(14,11,r)*cos(2*pi*q+.39),
+          mix(459,mix(465,486,r),strength)+b.bob()+strength*2.3*sin(2*pi*q)};
+    return solveLeg(hip,contact.foot,contact.roll);
+}
+}
+
+
+===== END Footsteps.hpp =====
+
+===== Instances.hpp =====
+#pragma once
+#include <string>
+// Each drawing owns its gradient and clip identifiers inside the same SVG.
+inline std::string instance(std::string text, std::string prefix){
+    for(std::string key:{"id='","id=\"","href='#","href=\"#","url(#"}){
+        size_t at=0;
+        while((at=text.find(key,at))!=std::string::npos){
+            at+=key.size();
+            text.insert(at,prefix);
+            at+=prefix.size();
+        }
+    }
+    return text;
+}
+
+===== END Instances.hpp =====
+
+===== Lady.hpp =====
+#pragma once
+#include "Face.hpp"
+#include <sstream>
+namespace lady {
+inline void lapels(std::ostream& o){
+    o<<art::neck;
+    // Continuous lapels extend from the neck to behind the sash.
+    o<<R"_(<g stroke="#343348" stroke-width="2">
+<path fill="url(#silk)" d="M319 658L93 743Q-41 793 -76 1015L94 1372H706L876 1015Q841 793 707 743L481 658L400 838Z"/>
+<path fill="#637da1" opacity=".46" stroke="none" d="M-32 995L73 822L51 953L131 891L64 974L201 1093L44 1045L99 1240M127 732L286 717L375 951ZM832 995L727 822L749 953L669 891L736 974L599 1093L756 1045L701 1240M673 732L514 717L425 951Z"/>
+<path fill="#2d4265" d="M223 697L291 678L396 930L369 975ZM577 697L509 678L249 1290H317Z"/>
+<path fill="none" stroke="#acc6dc" stroke-width="4" d="M237 696L367 971M563 696L307 1280"/>
+</g>
+<g stroke="#61627b" stroke-width="2">
+<path fill="#fffafa" d="M316 614L263 682L390 970L436 899Q319 702 316 614"/>
+<path fill="#d6ddea" d="M484 614L537 682L277 1280H162Q481 702 484 614"/>
+<path fill="#fffafa" d="M484 614L504 645Q472 782 211 1280H162Q481 702 484 614"/>
+</g><path fill="#969bb5" opacity=".4" d="M292 674L397 802L380 829Z"/>)_";
+}
+// Character-only vector content. Origin is upper left, canvas 1000 x 2400.
+// Use one draw() per SVG document so the gradient and clip IDs stay unique.
+inline void draw(std::ostream& o,double seconds,Pose p,bool folded=true){
+    using std::sin;
+    p.lids=unit(p.lids); p.smile=unit(p.smile); p.jaw=unit(p.jaw);
+    p.worry=unit(p.worry); p.round=unit(p.round); p.surprise=unit(p.surprise);
+    double a=seconds*pi/5;
+    double lift=p.breath*(4.5*sin(3*a)+1.25*sin(6*a-.3));
+    double sway=p.breath*(5.4*sin(a)+3*sin(2*a-.2));
+    o<<art::defs<<art::shoe<<"<g transform='translate(1000 0) scale(-1 1)'>"<<art::shoe<<"</g>";
+    // Back hair is behind the chest. The shoulder line rises with each breath.
+    o<<"<g transform='translate("<<300+sway<<" "<<-lift<<") scale(.5)'>";
+    detail::rear(o,a,p);
+    o<<"</g>";
+    if(folded)for(int s:{1,-1}){
+        double angle=s*(-.64*p.wind*sin(2*a-1.6+s*.4))+.34*sin(3*a)*p.breath;
+        o<<"<g transform='translate("<<sway<<" "<<-lift<<") "<<(s==1?"":"translate(1000 0) scale(-1 1)")
+         <<" rotate("<<angle<<" 310 430)'>"<<art::sleeveBack<<"</g>";
+    }
+    // Keep the shoes planted while the skirt follows the waist.
+    o<<"<g transform='matrix(1 0 "<<-sway/1580<<" 1 "<<sway*2280/1580<<" 0)'>"<<art::skirt;
+    for(int i=-5;i<=5;i++)o<<"<use href='#flower' transform='translate("<<500+55*i<<" "<<2168-i*i*3<<") scale(.36) rotate(45)'/>";
+    o<<"</g><g transform='translate("<<sway<<" 0)'>";
+    o<<"<g transform='translate(300 "<<-lift*1.55<<") scale(.5 "<<.5+lift/1600<<")'>";
+    lapels(o);
+    o<<"</g>";
+    o<<art::belt;
+    if(folded)o<<"<g transform='translate(0 "<<-lift*.5<<") rotate("<<p.breath*.36*sin(3*a-.46)<<" 500 533)'>"<<art::arms<<"</g>";
+    o<<"<g transform='translate(300 "<<-lift<<") scale(.5)'>";
+    detail::face(o,a,p);
+    o<<"</g></g>";
+}
+struct Camera { double x=500,y=1200,height=2540; };
+inline void frame(std::ostream& o,double seconds,Pose p,Camera c={}){
+    o<<"<g transform='translate(540 960) scale("<<1920./c.height<<") translate("<<-c.x<<" "<<-c.y<<")'>";
+    draw(o,seconds,p);
+    o<<"</g>";
+}
+// Reusable transparent vertical frame. Rasterize at any 9:16 resolution.
+inline void render(std::ostream& o,double t, Pose p, Camera c={}){
+    o<<R"_(<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">)_";
+    frame(o,t,p,c);
+    o<<"</svg>";
+}
+}
+
+
+===== END Lady.hpp =====
+
+===== Layers.hpp =====
+#pragma once
+// Vector layers from Lady.png. Body units are 1000 x 2400. Portrait units are twice as fine.
+namespace lady::art {
+inline constexpr char defs[] = R"ART(
+<defs>
+<linearGradient id="blue"><stop stop-color="#152239"/><stop offset=".34" stop-color="#40577b"/><stop offset=".68" stop-color="#243956"/><stop offset="1" stop-color="#10172b"/></linearGradient>
+<linearGradient id="cloud" x2=".9" y2=".5"><stop stop-color="#809bc0"/><stop offset=".38" stop-color="#e0f1ff"/><stop offset=".7" stop-color="#b6d2eb"/><stop offset="1" stop-color="#708bad"/></linearGradient>
+<g id="flower" fill="#b8daef">
+<path d="M0 0Q-31 -44 0 -52Q31 -44 0 0M0 0Q44 -31 52 0Q44 31 0 0M0 0Q31 44 0 52Q-31 44 0 0M0 0Q-44 31 -52 0Q-44 -31 0 0"/>
+<circle r="8" fill="#ffe1ac"/></g>
+<linearGradient id="hair" x2=".18" y2="1"><stop stop-color="#393946"/><stop offset=".45" stop-color="#13131f"/><stop offset="1" stop-color="#292c43"/></linearGradient>
+<linearGradient id="skin" x2="0" y2="1"><stop stop-color="#e9b9b6"/><stop offset=".38" stop-color="#fff1eb"/><stop offset="1" stop-color="#f6dad7"/></linearGradient>
+<linearGradient id="eye" x2="0" y2="1"><stop stop-color="#151528"/><stop offset=".55" stop-color="#555574"/><stop offset="1" stop-color="#bacde5"/></linearGradient>
+<linearGradient id="silk" x2=".9" y2=".4"><stop stop-color="#7797bd"/><stop offset=".45" stop-color="#dcefff"/><stop offset="1" stop-color="#91afce"/></linearGradient>
+<radialGradient id="pearl" cx=".32" cy=".23" r=".8"><stop stop-color="white"/><stop offset=".5" stop-color="#bdd1e8"/><stop offset=".85" stop-color="#686985"/><stop offset="1" stop-color="#e1f6ff"/></radialGradient>
+<radialGradient id="rose"><stop stop-color="#ed858e" stop-opacity=".34"/><stop offset="1" stop-color="#ed858e" stop-opacity="0"/></radialGradient>
+<g id="ear">
+<path fill="#edc2bf" stroke="#573944" stroke-width="2" d="M224 401C155 345 193 525 241 494Z"/>
+<path fill="#bf8588" d="M212 458Q176 393 212 420L202 422Z"/>
+</g>
+<g id="locks">
+<path fill="url(#hair)" stroke="#171421" stroke-width="3" d="M400 104C352 21 210 91 181 194Q134 370 224 412L234 410C344 380 312 187 400 206"/>
+<path fill="#11111a" d="M400 205C306 168 355 452 182 380Q278 396 313 252Q343 148 400 205"/>
+<path fill="#60606e" opacity=".68" d="M188 302Q182 198 258 147L236 181L280 152L252 185L305 151L269 203L283 194L231 265L239 232L211 271L214 247Z"/>
+<path fill="#9894a1" opacity=".55" d="M199 245L219 206L211 228L263 181L237 214L244 213Z"/>
+<path fill="none" stroke="#11111b" stroke-width="2" d="M399 168Q342 72 263 158M393 182Q339 119 293 221T171 351M352 213Q308 429 188 388"/>
+</g>
+<g id="pendant"><g stroke="#5a576d" stroke-width="1.6" fill="url(#pearl)">
+<path d="M214 485V571M209 513L214 533L219 513"/>
+<circle cx="214" cy="486" r="7"/><circle cx="214" cy="508" r="11"/>
+<circle cx="214" cy="539" r="4"/>
+<path d="M214 551C175 614 253 614 214 551Z"/>
+</g>
+<path fill="white" d="M210 568Q201 590 210 589Z"/>
+</g></defs>
+)ART";
+inline constexpr char shoe[] = R"ART(
+<g stroke="#26334c" stroke-width="2"><path fill="url(#blue)" d="M465 2199L455 2338Q394 2374 306 2347Q281 2305 396 2260L403 2198Z"/>
+</g>
+)ART";
+inline constexpr char sleeveBack[] = R"ART(
+<g stroke="#26334c" stroke-width="2"><path fill="url(#cloud)" d="M315 391Q247 405 238 528C210 816 88 1134 161 1462Q234 1548 380 1368L405 686L340 455Z"/>
+<path fill="#536f98" opacity=".45" stroke="none" d="M259 569Q214 941 173 1022L263 880L163 1181L270 1007L212 1391L354 979Z"/>
+</g>
+)ART";
+inline constexpr char skirt[] = R"ART(
+<path fill="url(#blue)" stroke="#111a2d" stroke-width="3" d="M363 697Q281 928 267 1488Q229 2045 83 2235Q167 2293 273 2269Q354 2315 484 2284Q593 2323 717 2274Q857 2302 933 2238Q764 1977 731 1463Q700 909 637 697Z"/>
+<g fill="#0d182c" opacity=".53">
+<path d="M392 737Q312 2040 156 2259L251 2210L273 2269Q258 2163 392 737M447 739Q386 2085 335 2288L417 2216ZM509 770L484 2284L540 2254ZM596 750Q602 1952 717 2274L682 2116ZM614 797Q742 2105 844 2270L778 2112Z"/></g>
+<path fill="none" stroke="#8cacc5" stroke-width="5" d="M116 2186Q193 2225 279 2219Q377 2252 482 2230Q612 2267 711 2222Q823 2240 902 2193"/>
+)ART";
+inline constexpr char belt[] = R"ART(
+<path fill="url(#blue)" stroke="#15243c" stroke-width="3" d="M340 614Q500 650 660 614L646 747Q500 778 354 747Z"/>
+<path fill="none" stroke="#7e9bb9" stroke-width="7" d="M350 649Q500 691 650 649M355 727Q500 756 645 727"/>
+<use href="#flower" transform="translate(500 695) scale(.65) rotate(45)"/>
+)ART";
+inline constexpr char arms[] = R"ART(
+<g stroke="#374361" stroke-width="2">
+<path fill="url(#cloud)" d="M736 510Q771 667 810 833Q862 1140 619 1264Q542 1110 447 892L476 785Q693 871 736 510"/>
+<path fill="#617c9e" d="M482 784Q566 875 619 1264Q479 1141 448 892Z"/>
+<path fill="#f6dbd7" stroke="#915f67" d="M532 820L444 785Q400 768 352 807L322 840Q322 853 357 835L403 819L513 877Z"/>
+<path fill="url(#cloud)" d="M265 508Q236 699 188 874Q137 1172 368 1313Q497 1121 561 886L515 805Q288 868 265 508"/>
+<path fill="#587394" d="M515 805Q455 883 368 1313Q495 1204 561 886Z"/>
+<path fill="#fce5df" stroke="#915f67" d="M487 854Q561 805 591 817L670 848Q684 861 655 857L610 843L670 870Q679 882 651 878L606 861L652 888Q656 899 634 894L581 877L611 902Q612 915 587 905L524 884L484 892Z"/>
+<path fill="#e7f4ff" d="M477 828L506 814L536 908L497 938Z"/>
+</g>
+<path fill="#6584a7" opacity=".46" d="M242 714Q272 843 447 839Q287 880 242 714M190 940Q256 1058 401 947Q278 1098 190 940M236 1132L367 1225L291 1198ZM760 720Q732 810 614 802Q714 842 760 720M793 904Q710 1048 599 982Q713 1084 793 904"/>
+)ART";
+inline constexpr char neck[] = R"ART(
+<path fill="url(#skin)" d="M321 513L315 677L400 847L485 677L479 513Z"/>
+<path fill="#bc8189" opacity=".55" d="M318 550L316 644L421 701L481 605L482 543Z"/>
+)ART";
+inline constexpr char nose[] = R"ART(
+<path fill="#d89491" opacity=".48" d="M215 425Q314 435 356 237Q401 210 444 237Q486 435 585 425L565 209L400 154L235 209Z"/>
+<path fill="#cf9191" d="M398 447L389 481L402 489L395 480Z"/>
+<path fill="#fff" d="M403 461L407 480L401 476Z"/>
+)ART";
+}
+
+===== END Layers.hpp =====
+
+===== Profiles.hpp =====
+#pragma once
+// The uploaded turnaround is 1536 x 1024. Coordinates here are measured
+// from the right figure's x=1230 axis or the back figure's x=768 axis.
+#include "Stride.hpp"
+#include "Silk.hpp"
+namespace lady::motion {
+inline void inks(ostream& o){
+ o<<art::defs<<R"_(<defs>
+ <linearGradient id="ink"><stop stop-color="#161624"/><stop offset=".42" stop-color="#242436"/><stop offset=".86" stop-color="#202031"/><stop offset="1" stop-color="#111321"/></linearGradient>
+ <linearGradient id="hind" x2="0" y2="1"><stop stop-color="#28283a"/><stop offset=".5" stop-color="#202033"/><stop offset="1" stop-color="#1f1f30" stop-opacity="0"/></linearGradient>
+ <linearGradient id="wave" x2=".1" y2="1"><stop stop-color="#202035"/><stop offset=".56" stop-color="#45445e"/><stop offset="1" stop-color="#202133"/></linearGradient>
+ <radialGradient id="crown" cx=".32" cy=".15" r=".92"><stop stop-color="#323145"/><stop offset=".55" stop-color="#202031"/><stop offset=".87" stop-color="#171725"/><stop offset=".95" stop-color="#26263a"/><stop offset="1" stop-color="#141421"/></radialGradient>
+ <linearGradient id="porcelain" x2=".8" y2=".55"><stop stop-color="#cf9f9d"/><stop offset=".52" stop-color="#f8d9d2"/><stop offset="1" stop-color="#fff2ef"/></linearGradient>
+ <linearGradient id="mist" x2=".76" y2=".68"><stop stop-color="#7790b4"/><stop offset=".36" stop-color="#c3d8f5"/><stop offset=".8" stop-color="#b5cdeb"/><stop offset="1" stop-color="#98b0d4"/></linearGradient>
+ <linearGradient id="fold" x2=".93" y2=".32"><stop stop-color="#7089af"/><stop offset=".45" stop-color="#bed4f0"/><stop offset="1" stop-color="#95afd2"/></linearGradient>
+ <linearGradient id="night"><stop stop-color="#19263f"/><stop offset=".37" stop-color="#3f567c"/><stop offset=".72" stop-color="#304464"/><stop offset="1" stop-color="#1a2944"/></linearGradient>
+ <linearGradient id="iris" x2="0" y2="1"><stop stop-color="#16162b"/><stop offset=".55" stop-color="#546587"/><stop offset="1" stop-color="#bcd9f5"/></linearGradient>
+ <g id="blossom" fill="#bcddf4"><path d="M0 0C-9 -4 -5 -9 0 -2C4 -10 10 -5 2 0C10 4 4 10 0 2C-5 10 -8 4 0 0Z"/><circle r="1.15" fill="#fff2c9"/></g>
+ </defs>)_";
+}
+// Follow an arc of fixed length. The tangent at each sample has a lag
+// proportional to arc length, so a footfall reaches the ends last.
+inline void cascade(ostream& o,Beat b,bool rear,double trail=1){
+    const double z=b.z(), power=b.still()?.008:mix(.096,.176,b.runMix());
+    for(int layer=0;layer<5;layer++){
+        V center[49],across[49];
+        center[0]=rear?V{0,65}:V{-35,61};
+        double len=(rear?436:413)-layer*(b.still()?3:5.5);
+        for(int j=0;j<=48;j++){
+            double u=j/48.,lag=4.8*u+.37*layer;
+            double angle;
+            if(b.still()) angle=(rear?0:.135-.26*ease((u-.57)/.48))+.008*sin(2*z-lag);
+            else if(rear){
+                angle=trail*u*((b.sprint()?.102:.087)*sin(z-2.45*u+layer*.08)+.032*sin(2*z-3.6*u));
+            }else{
+                double sample=b.phase()-.009*layer*u;
+                double a=cycle(b.sprint()).angle(sample,j);
+                if(b.flowing()){
+                    double delayed=b.t-.23*u;
+                    double r=flow::fast(delayed),m=flow::moving(delayed);
+                    double atRest=.139-.23*ease((u-.56)/.51)+.012*sin(3*delayed-lag);
+                    double wind=mix(a,cycle(true).angle(sample,j),r);
+                    double dynamic=mix(.16+.12*r,wind+.135*(1-u)-.11*u,ease(u/.29));
+                    dynamic+=mix(.096,.176,r)*u*(.67*sin(2*z-lag)+.47*sin(z-2.4*u+layer*.25)
+                        +u*(.94*sin(2*z-5.4*u+.46*layer)+.42*sin(4*z-8*u+.78*layer)));
+                    angle=mix(atRest,dynamic,m)+(.25+.69*u)*flow::inertia(b.t-.08*u);
+                }else{
+                double root=.16+(b.sprint()?.12:0);
+                angle=mix(root,a+.135*(1-u)-.11*u,ease(u/.29));
+                angle+=power*u*(.67*sin(2*z-lag)+.47*sin(z-2.4*u+layer*.25));
+                angle+=power*u*u*(.94*sin(2*z-5.4*u+.46*layer)+.42*sin(4*z-8*u+.78*layer));
+                }
+            }
+            if(j)center[j]=center[j-1]+V{-sin(angle),cos(angle)}*(len/48);
+            double w=rear?49+21*sin(pi*u)*u*1.8:36+17*sin(pi*u);
+            w*=std::pow(std::max(0.,1-std::pow(u,4.2)),.69);
+            across[j]=V{cos(angle),sin(angle)}*w;
+        }
+        auto pt=[&](int i,double offset){return center[i]+across[i]*offset;};
+        auto slice=[&](double l,double r,const char* color,double alpha,int lo=0,int hi=48){
+            o<<"<path fill='"<<color<<"' opacity='"<<alpha<<"' d='M";
+            for(int j=lo;j<=hi;j++)o<<pt(j,l);
+            for(int j=hi;j>=lo;j--)o<<pt(j,r);
+            o<<"Z'/>";
+        };
+        if(layer==0)slice(-1,1,"url(#ink)",1);
+        else{
+            double x=(layer-2.5)*.43;
+            slice(x-.25,x+.25,layer%2?"#29293c":"#1c1c2c",.88);
+            slice(x-.26,x-.222,"#101221",.68);
+            slice(x+.07,x+.092,"#66617b",.29,9,44);
+            int i=rear?22:12;
+            i+=layer%2*2;
+            o<<"<path fill='url(#wave)' opacity='.83' d='M"<<pt(i-5,x-.16)
+             <<" L"<<pt(i+1,x-.02)<<pt(i-2,x+.02)<<pt(i+2,x+.10)<<pt(i-7,x+.15)
+             <<pt(i+7,x+.14)<<pt(i+4,x+.04)<<pt(i+10,x+.03)<<pt(i+3,x-.1)<<pt(i+6,x-.14)<<"Z'/>";
+        }
+        if(layer==1||layer==4){
+            double s=layer==1?-1:1;
+            o<<"<path fill='none' stroke='#171827' stroke-width='1.3' d='M";
+            for(int i=8;i<=46;i++)o<<pt(i,s*(.94+.13*sin(i*.18+z)*sin(pi*(i-8)/38)));
+            o<<"'/>";
+        }
+    }
+}
+inline void sideHead(ostream& o,Beat b,Pose p){
+ double z=b.z(), lift=unit(p.jaw), eyes=(1-unit(p.lids))*(1+.09*p.surprise);
+ // Actual cheek, bridge, lip and chin silhouette, in reference coordinates.
+ o<<"<g transform='translate(-1230 0)'>"
+   <<R"_(<path fill="url(#porcelain)" stroke="#754f59" stroke-width=".82" d="M1190 84L1254 41Q1274 57 1269 82C1267 91 1272 98 1281.4 104.8Q1284 106.8 1278 109.4L1276.4 115L1273.5 118.7L1275 121.1L1272.1 124Q1272.9 126 1269.6 129.5L1268 137.1Q1267.4 141.8 1260.5 140.1L1232 132L1210 121Z"/>
+<path fill="#d4918f" opacity=".38" d="M1220 101Q1247 100 1262 63L1269 79Q1268 51 1256 42L1213 60Z"/>
+<path fill="#d4a3a1" d="M1270 108L1278 109L1273 110Z"/>
+<ellipse fill="url(#rose)" cx="1254" cy="103" rx="15" ry="8"/>
+<circle cx="1250.5" cy="99.3" r=".54" fill="#805465"/>)_";
+ o<<"<path fill='#4a323d' d='M1240 77Q1253 "<<69-4*p.worry<<" 1266 "<<79-3*p.surprise<<"Q1251 73 1240 78'/>";
+ double up=94-15*eyes,down=94+5*eyes;
+ o<<"<defs><clipPath id='lid'><path d='M1248 88Q1257 "<<up<<" 1267 93Q1258 "<<down<<" 1248 88Z'/></clipPath></defs>"
+   <<"<g clip-path='url(#lid)'><rect x='1246' y='79' width='24' height='22' fill='#fffdfb'/>"
+   <<"<g transform='translate("<<1.2*p.gaze<<" "<<p.lookY<<")'>"
+   <<R"_(<ellipse cx="1260" cy="89.4" rx="4.5" ry="7.5" fill="url(#iris)" stroke="#23233b" stroke-width=".6"/>
+<ellipse cx="1260.5" cy="89" rx="2.35" ry="5" fill="#151326"/>
+<circle cx="1258.3" cy="87.1" r="1.32" fill="white"/><circle cx="1262" cy="93.8" r=".84" fill="white"/></g></g>)_"
+   <<"<path fill='#20162a' d='M1267 93Q1257 "<<up<<" 1249 89L1243 85L1248 86L1245 82Q1250 85 1252 85Q1260 "<<up-4<<" 1267 93'/>"
+   <<"<path fill='none' stroke='#aa7879' stroke-width='.6' d='M1249 83Q1255 "<<up-4<<" 1266 86M1250 91L1255 94'/>";
+ double corner=121-p.smile*1.9+p.worry;
+ o<<"<path fill='#c16e78' d='M1261 "<<corner<<"Q1270 117.8 1275 120Q1271 "<<126+lift*7<<" 1261 "<<corner<<"'/>"
+   <<"<path fill='#692838' d='M1261 "<<corner<<"Q1271 "<<120-lift*4<<" 1274 120Q1272 "<<122+lift*9<<" 1261 "<<corner<<"'/>";
+ if(lift>.24)o<<"<path fill='#fff1e6' d='M1265 120L1274 119.7L1272 120.9Z'/>";
+ o<<R"_(<path fill="url(#crown)" stroke="#151421" stroke-width="1.1" d="M1159 76C1157 31 1184 12 1213 16Q1240 16 1260 32C1277 32 1292 60 1279 82L1271 89Q1280 62 1267 50Q1253 84 1231 94Q1184 104 1159 76Z"/>
+<path fill="#141522" d="M1161 72Q1205 113 1253 71Q1244 96 1218 98Q1184 101 1161 72"/>
+<path fill="#4c4b62" opacity=".81" d="M1169 42L1188 26L1182 35L1201 28L1193 35L1213 41L1201 40L1215 48L1195 42L1199 47L1181 37L1176 42L1179 36Z"/>
+<path fill="#56546b" opacity=".67" d="M1210 60L1234 40L1230 47L1246 39L1241 46L1253 44L1238 57L1241 51L1219 61L1226 53Z"/>
+<path fill="none" stroke="#161627" stroke-width=".95" d="M1162 58Q1192 88 1243 64M1180 85Q1229 97 1261 50M1260 32Q1284 52 1273 78"/>
+<path fill="#f3ceca" stroke="#ac777a" stroke-width=".8" d="M1226 98Q1203 87 1209 102C1213 112 1221 121 1226 110Z"/>
+<path fill="#ac7478" d="M1214 105Q1207 91 1222 101L1217 103L1221 110L1214 99Z"/>)_";
+ double d=b.still()?3:b.sprint()?83:25,s=d*(.26*sin(z*2-1.4)-1);
+ if(b.flowing()){
+     d=3+22*flow::moving(b.t-.084)+58*flow::fast(b.t-.084);
+     s=d*(.26*sin(z*2-1.4)-1)-36*flow::inertia(b.t);
+ }
+ o<<"<path fill='url(#ink)' stroke='#181725' stroke-width='.9' d='M1223 93C1225 177 "<<1261+s*.26<<" 217 "<<1247+s<<" 281Q"<<1273+s*.67<<" 237 1247 190Q1231 154 1235 91Z'/>"
+   <<"<path stroke='#49485e' fill='none' stroke-width='1.5' d='M1226 115Q1228 161 1246 213T"<<1247+s<<" 269'/>"
+   <<"<g transform='rotate("<<1+b.activity()*(3+9*b.runMix()+4*sin(2*z-.73))+(b.flowing()?14*flow::inertia(b.t):double(b.still())*sin(2*z-.73))<<" 1219 115) translate(1219 115) scale(.229) translate(-214 -485)'><use href='#pendant'/></g></g>";
+}
+inline void bodice(ostream& o){
+ o<<R"_(<path fill="url(#porcelain)" stroke="#754f59" d="M-29 94L11 108L14 170L-36 185Z"/>
+<path fill="#be8386" opacity=".44" d="M-13 121L12 136L12 150L-14 140Z"/>
+<path fill="url(#mist)" stroke="#303952" stroke-width="1.3" d="M-33 160Q-70 166 -62 262L-54 352L60 344C58 313 80 275 52 222L11 159Z"/>
+<path fill="#293957" d="M-37 164Q63 202 43 299L56 299Q67 212 -20 160Z"/>
+<path fill="#fcf7f5" stroke="#585974" stroke-width=".8" d="M-33 150Q71 207 58 284L64 281Q76 205 -32 141Z"/>
+<path fill="#42577a" d="M-31 153L-34 165Q23 180 45 223Q12 177 -29 154"/>
+<path fill="url(#night)" stroke="#142038" stroke-width="1.3" d="M-60 277Q-10 285 66 279L63 346Q0 354 -59 345Z"/>
+<path fill="none" stroke="#91add0" stroke-width="2.6" d="M-59 292Q-3 297 65 294M-57 325Q-8 330 64 324"/>
+<use href="#blossom" transform="translate(60 306) scale(1.18 2.1)"/>)_";
+}
+inline void folded(ostream& o,bool left){
+ o<<R"_(<path fill="url(#fold)" stroke="#33405b" d="M36 340Q110 335 101 425Q99 546 64 564L24 369Z"/>
+<path fill="url(#mist)" stroke="#303850" stroke-width="1.5" d="M-48 303Q-104 491 -93 600Q-54 668 2 606L61 432Z"/>
+<path fill="#6d8cb5" opacity=".6" d="M-61 404L-46 552L-54 497L-15 580L-57 395Z"/>
+<path fill="#fff7f5" stroke="#394760" d="M64 344Q95 339 98 383L80 399Z"/>
+<path fill="url(#mist)" stroke="#34415e" stroke-width="1.35" d="M-56 211Q-46 145 -6 186C20 231 20 324 70 351Q95 361 79 430Q62 521 39 545Q-77 448 -56 211Z"/>
+<path fill="#7896bf" opacity=".68" d="M-51 229Q-23 390 66 354Q13 374 -9 332Q38 386 79 367Q-6 376 -23 229L-12 288Z"/>
+<path fill="#829cc0" d="M-24 398Q14 452 82 386Q29 472 -24 398M-43 223L-31 310L-29 274Z"/>
+)_";
+ if(left)o<<R"_(<path fill="#fff7f5" stroke="#36445c" stroke-width="1.3" d="M91 383Q102 343 61 343L69 364Z"/>
+<path fill="url(#porcelain)" stroke="#995e64" stroke-width="1.1" d="M85 357Q68 347 57 356L35 369Q30 377 39 374L54 367L32 382Q29 387 36 385L57 376L38 388Q34 395 44 391L62 383L53 390Q49 397 60 393L79 384L88 369Z"/>
+<path fill="none" stroke="#d69290" d="M82 360Q71 355 65 357"/>)_";
+ else o<<R"_(<path fill="#f4d8d1" stroke="#a46b6e" d="M61 347Q87 342 91 360L100 382Q101 391 96 384L86 366L88 372L94 390Q92 396 89 389L80 368Q72 362 64 365Q58 362 58 358L72 353L61 352Z"/>)_";
+}
+
+
+
+inline void leg(ostream& o,Step a,bool far){
+    V hip=a.hip,k=a.knee,f=a.foot;
+    V u=normal(k-hip),v=normal(f-k),n=perp(u),m=perp(v);
+    auto color=far?"#243656":"#435a80";
+    o<<"<g fill='"<<color<<"' stroke='#253451' stroke-width='1.2'>"
+     <<"<path d='M"<<hip-n*51<<"L"<<k-n*34<<"Q"<<k+u*52<<k+n*36<<"L"<<hip+n*52<<"Z'/>"
+     <<"<path d='M"<<k-m*34<<"Q"<<k-v*63<<k+m*35<<"Q"<<k+v*92+m*46<<f+m*20<<"L"<<f-m*22<<"Q"<<k+v*93-m*54<<k-m*34<<"Z'/></g>"
+     <<"<path fill='#b2c5df' d='M"<<f-v*60-m*24<<"L"<<f-v*60+m*24<<"L"<<f+m*21<<"L"<<f-m*22<<"Z'/>";
+    group(o,a.foot,a.roll);
+    o<<R"_(<path fill="url(#night)" stroke="#101829" stroke-width="1.5" d="M-29 -12Q-11 3 21 -9Q48 10 73 10Q89 12 80 34H-29Q-35 24 -29 -12Z"/>
+<path fill="none" stroke="#8092ae" stroke-width="2.3" d="M-29 29H62L81 26"/>
+<path fill="#5e7696" d="M24 0L56 13L31 12Z"/></g>)_";
+}
+// The robe tracks a smoothed outer envelope of the two legs. Drape
+// below the knee retains its own velocity instead of copying the ankle.
+inline double softmax(double a,double b,double width){
+    return (a+b+std::hypot(a-b,width))*.5;
+}
+struct Cloth{
+    V rear{},front{},knee{};
+    explicit Cloth(Beat b){
+        double total=0;
+        for(int i=0;i<18;i++){
+            double delay=i*.012;
+            Beat q{b.pace,b.t-delay};
+            Step l=footfall(q,q.phase()),r=footfall(q,q.phase()+.5);
+            double w=(i+1)*std::exp(-i/2.9);
+            double x=softmax(l.knee.x,r.knee.x,34);
+            double y=mix(l.knee.y,r.knee.y,ramp(r.knee.x-l.knee.x,-70,70));
+            double toe=softmax(l.foot.x,r.foot.x,80);
+            double trail=softmax(-l.foot.x,-r.foot.x,66);
+            double rise=softmax(969-l.foot.y,969-r.foot.y,34);
+            double k=q.runMix();
+            rear=rear+V{-150-63*k-.41*trail,912-109*k-.37*rise+q.bob()*.26}*w;
+            front=front+V{79+.54*toe+.29*x,923-82*k+.24*q.bob()+10*sin(2*q.z()-.72)}*w;
+            knee=knee+V{x+51,y}*w;total+=w;
+        }
+        rear=rear*(1/total);front=front*(1/total);knee=knee*(1/total);
+    }
+};
+inline void skirt(ostream& o,Beat b,bool rear,Step s={},Step f={}){
+    double z=b.z(),bob=b.bob(),sway=rear?(b.still()?1:b.sway())*.64:0;
+    double w=rear?183:146, shift=rear?0:-9;
+    V a={-60+sway,326+bob},d={63+sway,326+bob};
+    V tail={shift-w,960},toe={shift+w,960},bend={79,684};
+    bool travel=!rear&&!b.still();
+    if(travel){
+        double x=b.pelvicX()+b.lean()*1.9;
+        a.x+=x;d.x+=x;
+        Cloth silk(b);
+        tail=silk.rear;toe=silk.front;bend=silk.knee;
+        double leading=softmax(s.knee.x,f.knee.x,40);
+        bend.x=softmax(bend.x-15,leading+28,16);
+        bend.y=mix(bend.y,mix(s.knee.y,f.knee.y,ramp(f.knee.x-s.knee.x,-66,66)),.67);
+        toe.x=softmax(toe.x,softmax(s.foot.x,f.foot.x,32)*.74+40,15);
+        toe.x=softmax(toe.x,bend.x-22,18);
+        toe.y-=14*b.runMix()*cos(2*z-2.1);
+        tail.x=-softmax(-tail.x,softmax(-s.foot.x,-f.foot.x,12)+29,24);
+        tail.y-=17*b.runMix();
+        if(b.flowing()){
+            // The weight of the folds follows the knees. At braking the
+            // skirt briefly carries on ahead of the hips.
+            double m=flow::load(b.t-.105),drag=flow::inertia(b.t-.052);
+            double drift=-57*drag+2.9*(1-m)*sin(3*b.t);
+            tail=V{-149,957}*(1-m)+tail*m+V{drift,-16*drag*drag};
+            toe=V{143,957}*(1-m)+toe*m+V{drift,-13*drag*drag};
+            bend=V{112,690}*(1-m)+bend*m+V{drift*.58,0};
+        }
+    }
+    auto hem=[&](double u){
+        V q=tail*(1-u)+toe*u;
+        q.y+=sin(pi*u)*(20+(travel?13:0));
+        if(!b.still()){
+            q.y+=b.activity()*(4*sin(u*4*pi-2*z)+3*cos(2*z));
+            if(rear){q.x+=14*sin(z-.88); q.y-= (b.sprint()?63:26)*(1+.29*cos(z-.66)*(2*u-1))-.34*bob;}
+        }
+        return q;
+    };
+    if(travel){
+        // Only the area below the hem can expose the legs. Continue the
+        // opening at the edges so shoes can swing clear of the skirt.
+        o<<"<defs><clipPath id='underHem'><path d='M-490 1080L-490 "<<hem(0).y-4;
+        for(int i=0;i<=44;i++)o<<"L"<<hem(i/44.)+V{0,-3};
+        o<<"L490 "<<hem(1).y-4<<"L490 1080Z'/></clipPath></defs><g clip-path='url(#underHem)'>";
+        leg(o,f,true);leg(o,s,false);o<<"</g>";
+    }
+    o<<"<defs><clipPath id='skirtMask'><path d='M"<<a<<"C"<<V{-93+sway,573}<<V{tail.x*.81,tail.y-94}<<hem(0);
+    for(int i=1;i<=44;i++)o<<"L"<<hem(i/44.);
+    if(travel)o<<"C"<<toe+V{1,-79}<<bend+V{18,72}<<bend<<"C"<<bend+V{-29,-106}<<V{96,509}<<d;
+    else o<<"C"<<V{toe.x*.5,819}<<V{84+sway,533}<<d;
+    o<<"Z'/></clipPath></defs><g clip-path='url(#skirtMask)'><rect x='-440' y='260' width='850' height='800' fill='url(#night)'/>";
+    for(int i=1;i<10;i++){
+        double u=i*.1;
+        V root=a*(1-u)+d*u, low=hem(u);
+        V mid={(travel?bend.x*u*.77+12*b.activity()*sin(2*z-1.7+u):low.x*.31)+sway,719};
+        o<<"<path fill='"<<(i%2?"#131f39":"#7891ae")<<"' opacity='"<<(i%2?.45:.15)<<"' d='M"<<root
+         <<"Q"<<mid<<low+V{0,6}<<"L"<<hem(u-.069)+V{0,6}<<"Q"<<mid+V{7,0}<<root<<"Z'/>";
+    }
+    o<<"<path stroke='#91afd2' stroke-width='1.6' fill='none' d='M";
+    for(int i=0;i<=50;i++)o<<hem(i/50.)+V{0,-22};
+    o<<"'/>";
+    int n=rear?10:8;
+    for(int i=0;i<n;i++){
+        double u=.125+.75*i/(n-1);
+        o<<"<use href='#blossom' transform='translate("<<hem(u)+V{travel?14.:0.,-58}<<") rotate("<<11*sin(5*u)<<")'/>";
+    }
+    o<<"</g>";
+}
+inline void sleeve(ostream& o,Beat b,int side){
+    // Upper arm and forearm counter-swing. Cloth hangs below the elbow,
+    // with a delayed swing of the unsupported silk corner.
+    double z=b.z(),r=b.runMix(),mvt=b.activity();
+    // A running arm begins to reverse just before the opposite foot lands.
+    double h=-side*cos(z+.36)*mvt,delay=-side*cos(z+.04)*mvt;
+    double carry=b.flowing()?flow::inertia(b.t):0;
+    V s={-9+h*(9+6*r),211+side*2*sin(z)*mvt};
+    double shoulder=-8-11*r+(19+12*r)*h+1.65*mvt*sin(2*z-.4)-6*carry+(1-mvt)*(4+side*3.7);
+    V e=s+dir(shoulder)*151;
+    double fore=14+64*r+(15+20*r)*delay+5*r*h-3*r*cos(2*z)-5*(1-mvt)-9*carry;
+    V axis=dir(fore),w=e+axis*133;
+    V n=perp(normal(e-s)),m=perp(axis);
+    double trail=-side*cos(z-.53)*mvt;
+    V flap=e+V{-16-39*r+23*(trail-h)+9*mvt*sin(2*z-1.2)-32*carry,184-17*r+5*mvt*sin(2*z-.6)};
+    V outer=w+m*31,inner=w-m*31;
+    V join=e+n*39,back=e-n*47;
+    group(o,w,91-fore-4*delay);
+    if(b.flowing()){
+        double curl=.23+.69*r+.12*(1-mvt);
+        // Keep the thumb fixed and fold each finger around the palm.
+        o<<"<g transform='scale(.435 .445)'>";
+        hand(o,{4,0},0,curl,.27-.18*r,false);
+        o<<"</g>";
+    }else if(b.sprint())o<<R"_(<path fill="url(#porcelain)" stroke="#88545a" d="M-14 -13L8 -16Q29 -31 35 -17Q47 -14 44 2L36 17Q27 24 10 15L-10 12Z"/>
+<path fill="#f6d5ca" stroke="#965b59" d="M14 -10Q32 -26 40 -13L30 -1Q25 5 22 0L24 -6"/>
+<path stroke="#ad7375" fill="none" d="M35 0L42 4M32 6L39 10M29 12L35 16"/>)_";
+    else o<<R"_(<path fill="url(#porcelain)" stroke="#8d595e" stroke-width="1.2" d="M-8 -12L15 -12L34 -22Q41 -23 39 -17L31 -10L64 -8Q71 -5 65 -2L38 -2L67 2Q71 6 65 8L35 6L60 11Q65 16 58 16L33 13L50 19Q52 24 45 23L14 15L-10 13Z"/>)_";
+    o<<"</g><path stroke='#344261' stroke-width='1.5' fill='"<<(side<0?"url(#fold)":"url(#mist)")<<"' d='M"
+     <<s-n*44<<"C"<<s-n*50-normal(e-s)*55<<s+n*43-normal(e-s)*57<<s+n*42
+     <<"C"<<join<<outer-axis*92<<outer<<"L"<<inner<<"Q"<<e+V{65,153}<<flap
+     <<"C"<<flap+V{-18,-32}<<back+V{-45,36}<<back<<"Q"<<(back+s-n*44)*.5-n*6<<s-n*44<<"Z'/>"
+     <<"<path fill='#627fa7' opacity='.52' d='M"<<s-n*24<<"Q"<<e-n*42<<outer-axis*27
+     <<"Q"<<e-n*21<<s-n*24<<"M"<<back+V{-3,27}<<"Q"<<e+V{-20,108}<<inner
+     <<"Q"<<e+V{-29,137}<<back+V{-3,27}<<"Z'/>"
+     <<"<path fill='#f7f5f5' stroke='#415370' stroke-width='1.5' d='M"<<outer<<"L"<<inner<<"L"<<inner-axis*14<<"L"<<outer-axis*14<<"Z'/>"
+     <<"<path stroke='#80a0c3' stroke-width='2' d='M"<<outer-axis*10<<"L"<<inner-axis*10<<"'/>";
+}
+inline void sidePose(ostream& o,Beat b,Pose p,bool left=false){
+    inks(o);
+    double h=b.bob(),lean=b.lean();
+    auto upper=[&](){group(o,{b.pelvicX(),h});o<<"<g transform='rotate("<<lean<<" 0 433)'>";};
+    auto head=[&](){o<<"<g transform='translate(0 "<<-.24*h<<") rotate("<<-lean*.73+.29*b.activity()*sin(2*b.z()-.86)+p.tilt*.12<<" 0 133)'>";};
+    upper();head();cascade(o,b,false);o<<"</g>";
+    if(!b.still())sleeve(o,b,-1);
+    o<<"</g></g>";
+    Step l{},r{};
+    if(!b.still()){
+        l=footfall(b,b.phase());r=footfall(b,b.phase()+.5);
+
+    }else{
+        o<<R"_(<path fill="url(#night)" stroke="#152137" d="M-20 958L25 958L31 979Q94 986 79 1001Q43 1009 -19 1002Z"/>)_";
+    }
+    skirt(o,b,false,l,r);
+    upper();bodice(o);
+    if(b.still())folded(o,left);
+    head();sideHead(o,b,p);o<<"</g>";
+    if(!b.still())sleeve(o,b,1);
+    o<<"</g></g>";
+}
+inline void rearHead(ostream& o,Beat b,double sway,double bob,double trail=1){
+    double z=b.z();
+    group(o,{-.32*sway,-.24*bob});
+    double foreshorten=b.still()?1:b.sprint()?.75+.048*cos(2*z-1.7):.974+.012*cos(2*z);
+    o<<"<g transform='translate(0 86) scale(1 "<<foreshorten<<") translate(0 -86)'>";
+    cascade(o,b,true,trail);o<<"</g>";
+    o<<R"_(<path fill="url(#hind)" d="M-49 150C-47 134 -66 21 -10 16Q0 14 10 16C66 21 47 134 49 150Z"/>)_";
+    for(int s:{-1,1})o<<"<g transform='scale("<<s<<" 1)'><path fill='#515067' opacity='.73' d='M11 36L17 46L19 39L23 46L28 32L30 40L37 33L43 52L38 47L39 64L32 51L31 75L25 55L22 62L18 50L14 58Z'/></g>";
+    o<<"</g>";
+}
+inline void backPose(ostream& o,Beat b){
+    inks(o);
+    double z=b.z(),bob=b.bob(),sway=b.still()?0:b.sway();
+    for(int s:{-1,1}){
+        Step leg=footfall(b,b.phase()+(s==1?0.:.5));
+        double lift=b.still()?0:std::max(0.,pivot(leg.roll).y-leg.foot.y);
+        double rock=b.still()?0:leg.roll;
+        double x=s*(b.still()?43.:b.sprint()?21.:32.)+.21*sway+.13*s*lift;
+        group(o,{x,1004-.57*lift});
+        o<<"<path fill='#435b7a' d='M-25 -21L"<<-33+.45*sway<<" -174L"<<31+.45*sway<<" -174L24 -19Z'/>"
+         <<"<g transform='scale(1 "<<1+rock*.012<<")'><path fill='url(#night)' stroke='#19243b' d='M-26 -33Q0 -43 26 -33L27 -6Q0 4 -27 -5Z'/>"
+         <<"<path fill='#15223a' d='M-22 -7Q0 -3 22 -7L18 "<<-8-41*unit(rock/58.)<<"Q0 "<<-15-42*unit(rock/58.)<<" -18 "<<-8-41*unit(rock/58.)<<"Z'/></g></g>";
+    }
+    skirt(o,b,true);
+    group(o,{sway,bob});
+    o<<R"_(<path fill="url(#mist)" stroke="#25334c" d="M-91 193Q0 139 91 193L70 346H-70Z"/>
+<path fill="url(#night)" d="M-81 279Q0 291 81 279V350H-81Z"/>)_";
+    for(int i:{-1,1}){
+        double ang=b.still()?0:(b.sprint()?4:2.9)*cos(z+.24)*i;
+        double shorten=b.still()?1:1-(b.sprint()?.255:.091)*(.64+.36*i*cos(z+.1));
+        o<<"<g transform='scale("<<i<<" 1) rotate("<<ang<<" 72 203) translate(0 190) scale(1 "<<shorten<<") translate(0 -190)'>"
+        <<R"_(<path fill="url(#mist)" stroke="#36435e" stroke-width="1.2" d="M49 175C104 173 102 216 119 296C146 416 188 611 126 625Q91 635 39 477L26 271Z"/>
+<path fill="#748eb4" opacity=".72" d="M95 221Q79 324 49 328Q72 328 95 221M110 302Q94 378 65 391Q100 380 110 302M132 399Q115 488 52 466Q114 505 132 399M67 497L125 578Q91 560 67 497Z"/>
+<path fill="url(#pearl)" d="M50 92L52 124Q57 140 49 136L51 125Z"/></g>)_";
+    }
+    rearHead(o,b,sway,bob);
+    o<<"</g>";
+}
+inline void travel(ostream& o,double phase,bool run,Pose p){
+    o<<"<g transform='scale(2.34)'>";
+    sidePose(o,{run?Pace::Run:Pace::Walk,phase/(run?1.5:1.)},p);
+    o<<"</g>";
+}
+} // namespace lady::motion
+
+
+
+===== END Profiles.hpp =====
+
+===== RunViews.hpp =====
+#pragma once
+#include "Actions.hpp"
+
+namespace lady::motion {
+enum class RunView { Front, Rear, Left, Right };
+namespace running {
+// The camera looks along the direction of travel. The anatomical right
+// leg appears on screen left in front view and screen right from behind.
+inline void shoes(ostream& o,Beat b,bool rear){
+    for(int side:{-1,1}){
+        bool right=(side==1)==rear;
+        Step f=footfall(b,b.phase()+(right?0:.5));
+        double clear=std::max(0.,pivot(f.roll).y-f.foot.y);
+        double recovery=unit(clear/220), heel=unit(f.roll/63);
+        double depth=(rear?-1:1)*f.foot.x;
+        double x=side*(29+16*recovery+4*heel);
+        double y=1004-.87*clear;
+        double scale=1+.00032*depth;
+        o<<"<g transform='translate("<<x<<" "<<y<<") scale("<<side*scale<<" "<<scale<<")'>";
+        double shin=-8-12*recovery;
+        o<<"<path fill='#2a3d5a' stroke='#1a2841' stroke-width='1.7' d='M-19 -10L"
+         <<shin-32<<" -243L"<<shin+35<<" -243L19 -13Z'/>";
+        o<<"<g transform='rotate("<<-8*recovery<<") scale(1 "<<1+.86*heel<<")'>";
+        o<<R"_(<path d="M-21 -68Q0 -63 22 -68L20 -20H-20Z" fill="#acc2dc"/>
+<path fill="url(#blue)" stroke="#111e33" stroke-width="2" d="M-21 -39Q-3 -32 21 -39C22 -31 38 -20 31 -5Q14 5 -23 -3Q-31 -11 -21 -39Z"/>
+<path fill="none" stroke="#728ead" stroke-width="2" d="M-24 -9Q4 -4 32 -11"/>)_";
+        if(rear){
+            o<<"<path fill='#131e33' d='M-24 -5Q-22 "<<-6-34*heel<<" 3 "<<-6-34*heel
+             <<"Q29 "<<-6-34*heel<<" 30 -5Q6 4 -24 -5'/>";
+        }else o<<"<path fill='#7185a2' opacity='.69' d='M-16 -19Q-8 -30 18 -23Q2 -23 -16 -19'/>";
+        o<<"</g></g>";
+    }
+}
+// The embroidered skirt follows the delayed thigh swing. Each pleat
+// ends on the same edge as the hem and trim, even during flight.
+inline void robe(ostream& o,Beat b,bool rear,double sway){
+    double z=b.z(), sign=rear?1:-1;
+    Step right=footfall(b,b.phase()-.117),left=footfall(b,b.phase()+.383);
+    double bias=sign*(right.knee.x-left.knee.x)/305.;
+    double lag=sign*15*sin(z-1.45);
+    double width=181+9*sin(2*z-.76);
+    auto edge=[&](double u){
+        double v=u*2-1, wave=sin(6*pi*u+.43*sin(z)*v);
+        return V{lag+width*v+4*sin(2*z+7*u),
+            (rear?864.:843.)+.42*b.bob()-31*v*v+8*wave*wave
+            -28*bias*v+8*sin(2*z-1.8+5*u)+6*sin(z+5*u)};
+    };
+    auto waist=[&](double u){return V{sway+131*(u-.5),300+b.bob()};};
+    auto bend=[&](double u){return V{(2*u-1)*94+10*bias+5*sin(z-2*u),662+16*bias*(2*u-1)};};
+    o<<"<defs><path id='flare' d='M"<<waist(0)<<"Q"<<bend(0)<<edge(0);
+    for(int i=1;i<=90;i++)o<<"L"<<edge(i/90.);
+    o<<"Q"<<bend(1)<<waist(1)<<"Z'/><clipPath id='fluted'><use href='#flare'/></clipPath></defs>"
+     <<"<use href='#flare' fill='url(#blue)' stroke='#152239' stroke-width='2.4'/><g clip-path='url(#fluted)'>";
+    for(int i=1;i<12;i++){
+        double u=i/12.,w=.025+.008*sin(i+z);
+        o<<"<path fill='#0d182e' opacity='.52' d='M"<<waist(u)
+         <<"Q"<<bend(u)<<edge(u)+V{0,5}<<"L"<<edge(u-w)+V{0,5}<<"Q"<<bend(u-w*.81)<<waist(u)<<"Z'/>"
+         <<"<path fill='#829ab9' opacity='.16' d='M"<<waist(u)
+         <<"Q"<<bend(u)<<edge(u)+V{0,4}<<"L"<<edge(u+.014)+V{0,4}<<"Q"<<bend(u+.017)<<waist(u)<<"Z'/>";
+    }
+    o<<"<path stroke='#9ebad3' stroke-width='2.5' fill='none' d='M";
+    for(int i=0;i<=90;i++)o<<edge(i/90.)+V{0,-21};
+    o<<"'/>";
+    for(int i=0;i<11;i++){
+        double u=.112+.0776*i;
+        o<<"<use href='#flower' transform='translate("<<edge(u)+V{0,-57}<<") scale(.16) rotate("<<45+7*sin(z+4*u)<<")'/>";
+    }
+    o<<"</g>";
+}
+// A flexed elbow changes its projected length as the hand comes
+// towards the camera. Each sleeve corner trails the wrist independently.
+inline void armView(ostream& o,Beat b,int side,bool rear){
+    double z=b.z()+(((side==1)==rear)?0:pi);
+    double swing=-cos(z+.31), reach=(1+swing)*.5;
+    double near=rear?1-reach:reach;
+    double lift=sin(z+.17);
+    V shoulder={77+5*near,195-9*swing};
+    V elbow={118+12*lift-9*swing,299+25*lift+15*near};
+    V cuff={116-72*reach+9*lift,338-107*reach+15*lift};
+    V tip={123+16*sin(z-.82)+16*near,531-68*reach+29*sin(z-.43)};
+    o<<"<g transform='scale("<<side<<" 1)'>";
+    o<<"<path fill='url(#mist)' stroke='#344563' stroke-width='1.6' d='M"<<shoulder+V{-32,9}
+     <<"Q"<<shoulder+V{-5,-68}<<shoulder+V{44,-4}<<"Q"<<elbow+V{61,0}<<tip
+     <<"Q"<<tip+V{-92,-27}<<shoulder+V{-32,9}<<"Z'/>"
+     <<"<path fill='#6585a8' opacity='.54' d='M"<<shoulder+V{25,7}<<"Q"<<elbow+V{-28,-49}<<tip
+     <<"L"<<elbow+V{-50,17}<<"Z'/>";
+    if(!rear){
+        double k=.87+.25*reach;
+        o<<"<g transform='translate("<<cuff<<") rotate("<<-8-19*reach<<") scale("<<k<<")'>"
+         <<R"_(<path fill="url(#skin)" stroke="#8c555d" stroke-width="1.3" d="M-11 18L-14 3Q-28 -14 -18 -23Q-14 -33 -3 -33Q7 -42 13 -32Q25 -32 23 -16L18 -4L10 19Z"/>
+<path fill="#ffdcd1" stroke="#a46568" stroke-width="1" d="M-15 -18Q-9 -30 4 -23L11 -13Q8 -6 -2 -15L-8 -11"/>
+<path fill="none" stroke="#b77e7b" stroke-width=".95" d="M-6 -31L-4 -26M4 -35L7 -27M14 -30L17 -23M-15 2Q-8 6 6 1M-11 -10Q-2 -5 10 -7M-8 -4Q-4 0 7 -2"/>)_"
+         <<"</g>";
+        group(o,cuff,-6-21*reach);
+        o<<"<path fill='#f5f9ff' stroke='#394864' stroke-width='1.4' d='M-24 2L22 0L22 28H-25Z'/></g>";
+        V a=cuff+V{-21,19+8*reach},d=cuff+V{23,13-12*reach};
+        o<<"<path fill='url(#cloud)' stroke='#344463' stroke-width='1.5' d='M"<<a<<"L"<<d
+         <<"C"<<d+V{21+39*reach,12-9*reach}<<tip+V{50,-103}<<tip+V{13,-11}<<"Q"<<tip+V{7,-2}<<tip
+         <<"Q"<<tip+V{-85,-39}<<a<<"Z'/>"
+         <<"<path fill='#6488ad' opacity='.59' d='M"<<a+V{7,17}<<"Q"<<(tip+d)*.5+V{-3,8}<<d+V{11,27}
+         <<"Q"<<(tip+d)*.5+V{-6,34}<<a+V{7,17}<<"M"<<tip<<"L"<<tip+V{-21,-28}<<"L"<<tip+V{-24,-78}<<"Z'/>";
+    }else{
+        o<<"<path fill='#829ebf' opacity='.63' d='M"<<shoulder+V{39,22}<<"Q"<<elbow+V{36,40}<<tip
+         <<"Q"<<elbow+V{28,75}<<shoulder+V{39,22}<<"M"<<elbow+V{-39,2}<<"Q"<<tip+V{-15,-47}<<elbow+V{16,22}
+         <<"Q"<<tip+V{-6,-26}<<elbow+V{-39,2}<<"Z'/>";
+    }
+    o<<"</g>";
+}
+inline void straight(ostream& o,Beat b,bool rear,Pose p){
+    inks(o);
+    double z=b.z(),bob=b.bob(),sway=(rear?1:-1)*b.sway();
+    shoes(o,b,rear);
+    robe(o,b,rear,sway);
+    group(o,{sway,bob});
+    if(rear){
+        o<<R"_(<path fill="url(#mist)" stroke="#364863" d="M-87 179Q0 139 87 179L63 316H-63Z"/>
+<path fill="url(#blue)" stroke="#111f35" d="M-67 265Q0 277 67 265V326Q0 339 -67 326Z"/>
+<path fill="none" stroke="#91a9c1" stroke-width="3" d="M-67 280Q0 292 67 280M-67 316Q0 328 67 316"/>)_";
+        for(int i:{-1,1})armView(o,b,i,true);
+        rearHead(o,b,sway,bob,1.75);
+    }else{
+        p.tilt+=1.65*sin(z-.5); p.nod+=-1.05*bob;
+        p.wind*=1.04;
+        o<<"<g transform='translate("<<-88-.27*sway<<" 0) scale(.22 .216)'>";
+        detail::rear(o,z,p);
+        o<<"</g>";
+        double twist=2.6*cos(z+.23);
+        o<<"<g transform='rotate("<<twist<<" 0 290) translate(-215 0) scale(.43)'>"
+         <<"<g transform='translate(300 0) scale(.5)'>";
+        lapels(o);
+        o<<"</g>"<<art::belt<<"</g>";
+        o<<"<g transform='translate("<<-88-.27*sway<<" 0) scale(.22 .216)'>";
+        detail::face(o,z,p);
+        o<<"</g>";
+        for(int i:{-1,1})armView(o,b,i,false);
+    }
+    o<<"</g>";
+}
+} // namespace running
+
+// Draw one figure in the enclosing SVG. Root x=0, ground y=1004.
+inline void runView(ostream& o,RunView view,double t,Pose p={}){
+    double time=2*frac(t*.5);
+    p.lids=std::max(p.lids,hold(time,1.12,1.153,.071));
+    Beat b{Pace::Run,time};
+    if(view==RunView::Front || view==RunView::Rear){
+        running::straight(o,b,view==RunView::Rear,p);
+    }else{
+        bool left=view==RunView::Left;
+        if(left){
+            o<<"<g transform='scale(-1 1)'>";
+            b.t+=.5/b.hz(); // opposite leg nearest the camera
+        }
+        sidePose(o,b,p,left);
+        if(left)o<<"</g>";
+    }
+}
+} // namespace lady::motion
+
+===== END RunViews.hpp =====
+
+===== Scene.hpp =====
+#pragma once
+#include "Lady.hpp"
+namespace lady {
+// Moonlit terrace for the preview only. All scenery is drawn as SVG.
+inline void landscape(std::ostream& o,double a,double push,double track=0){
+    using std::sin;
+    o<<R"_(<defs>
+<linearGradient id="sky" x2="0" y2="1">
+<stop stop-color="#111931"/><stop offset=".27" stop-color="#395481"/><stop offset=".52" stop-color="#90b5cc"/><stop offset=".71" stop-color="#edc6b2"/><stop offset="1" stop-color="#7e8fab"/></linearGradient>
+<linearGradient id="lake" x2="0" y2="1"><stop stop-color="#b2c9dc"/><stop offset="1" stop-color="#395775"/></linearGradient>
+<linearGradient id="moon" x2=".1" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#f7dfc3"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#6e4652"/><stop offset=".17" stop-color="#482d42"/><stop offset=".28" stop-color="#2e2138"/><stop offset="1" stop-color="#1c1e34"/></linearGradient>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#24263d"/><stop offset="1" stop-color="#4a4860"/></linearGradient>
+<linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#334b6b"/><stop offset="1" stop-color="#7c99b4"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#ffeada" stop-opacity=".68"/><stop offset=".34" stop-color="#fff1ee" stop-opacity=".24"/><stop offset="1" stop-color="#ffc9c7" stop-opacity="0"/></radialGradient>
+<radialGradient id="fire"><stop stop-color="#fff9cd"/><stop offset=".57" stop-color="#fba358"/><stop offset="1" stop-color="#b13b36"/></radialGradient>
+<radialGradient id="ember"><stop stop-color="#ffe6a1" stop-opacity=".67"/><stop offset="1" stop-color="#ff8a48" stop-opacity="0"/></radialGradient>
+<g id="plum"><path fill="#edafaf" d="M0 0C-26 -23 20 -29 0 0C11 -32 35 4 0 0C32 4 5 36 0 0C6 34 -33 20 0 0C-28 15 -28 -23 0 0"/><circle r="4" fill="#ffc67d"/></g>
+<g id="lamp">
+<circle r="157" fill="url(#ember)" opacity=".66"/>
+<path fill="#712e36" d="M-3 66V136H4V66Z"/><path d="M0 88V133" stroke="#e78748" stroke-width="3"/>
+<path d="M-10 170L-4 121H4L10 170Z" fill="#ae473d"/>
+<ellipse rx="59" ry="80" fill="url(#fire)"/>
+<path fill="none" stroke="#a34639" stroke-width="2" opacity=".71" d="M-28 -70Q-66 0 -28 70M28 -70Q66 0 28 70M-12 -73Q-24 0 -12 73M12 -73Q24 0 12 73"/>
+<path fill="#351f33" stroke="#d8965c" stroke-width="2" d="M-29 -80H29V-68H-29ZM-29 68H29V80H-29Z"/>
+<circle cy="94" r="7" fill="#f9c77e"/></g>
+</defs><rect width="1080" height="1920" fill="url(#sky)"/>)_";
+    for(int i=0;i<102;i++)o<<"<circle fill='#fbf3df' cx='"<<(i*137+9)%1080<<"' cy='"<<(i*i*191+7)%765<<"' r='"<<.7+i%4*.39<<"' opacity='"<<.48+.31*sin(a*3+i)<<"'/>";
+    o<<"<g transform='translate("<<-32*push<<" "<<12*push<<")'><circle cx='797' cy='366' r='471' fill='url(#halo)'/><circle cx='797' cy='366' r='143' fill='url(#moon)'/></g>";
+    o<<R"_(<path fill="#d1cde1" opacity=".25" d="M0 407L247 427L161 430L494 460L0 448ZM1080 494L711 513L866 515L520 539L1080 534ZM1080 310L889 323L998 326L780 336L1080 329Z"/>
+<path fill="#7587a9" d="M0 938L116 865L210 924L303 884L356 895L524 756L594 808L640 793L741 897L941 723L992 776L1080 655V1310H0Z"/>
+<path fill="#abbbce" d="M524 756L459 810L494 798L481 819L525 792L555 801ZM941 723L844 807L907 775L896 798L960 745ZM1080 655L1009 756L1063 728L1080 735Z"/>
+<path fill="url(#ridge)" d="M0 699L81 775L112 749L257 925L293 916L428 1058L644 906L812 1048L941 945L1080 873V1295H0Z"/>
+<path fill="#d3d5e4" opacity=".38" d="M0 985L632 1070L0 1016ZM1080 990L586 1107L1080 1049Z"/>
+<path fill="#35496a" d="M0 994Q118 1037 261 1170L349 1198L564 1136L689 1167L869 1121L1080 974V1309H0Z"/>
+<rect y="1280" width="1080" height="640" fill="url(#lake)"/>)_";
+    for(int i=0;i<60;i++)
+        o<<"<path stroke='#ffe5c5' stroke-width='3' opacity='.47' d='M"<<800+sin(i*77.)*(52+i*2.6)+sin(i+2*a)*17<<" "<<1280+i*6<<"h"<<12+i%11*5<<"'/>";
+    double move=1200*push;
+    o<<"<g transform='translate(0 "<<move<<")'>";
+    o<<R"_(<rect y="1674" width="1080" height="246" fill="url(#floor)"/>
+<g stroke="#181c32" fill="none" stroke-width="4"><path d="M0 1725H1080M0 1832H1080"/></g>
+<path fill="url(#wood)" d="M0 1412H1080V1468H0ZM0 1584H1080V1630H0Z"/>
+<path fill="none" stroke="#e3a878" stroke-width="4" d="M0 1412H1080M0 1584H1080"/>)_";
+    for(int i=-1;i<=11;i++)o<<"<path fill='none' stroke='#50475b' stroke-width='11' opacity='.76' d='M"<<i*120-std::fmod(track*.52,120.)<<" 1466v120m0 -60l60 -53l60 53l-60 53Z'/>";
+    for(double x=-740-std::fmod(track*.52,740.);x<1180;x+=740)o<<"<g transform='translate("<<x<<" 1370)'><rect x='-36' width='72' height='316' fill='#282337'/><rect x='-47' y='-8' width='94' height='24' fill='#895051'/><path fill='#d29868' d='M-33 -13Q-33 -50 0 -67Q33 -50 33 -13Z'/></g>";
+    o<<"</g>";
+    // Foreground flowering bough and two swinging paper lanterns.
+    o<<"<g transform='translate("<<-62*push<<" "<<-27*push<<")'>";
+    o<<R"_(<path fill="#201e36" d="M-8 23Q148 160 300 141L490 71L376 136L529 153L336 154Q210 195 107 153L212 236L67 162L-7 146Z"/>
+<path fill="none" stroke="#241f32" stroke-width="6" d="M44 107Q139 66 256 73L312 39M263 148Q340 239 444 199M240 165L275 246M128 167L136 238"/></g>)_";
+    for(int i=0;i<62;i++){
+        double x=(i*179)%488, y=138+39*sin(i*3.74)+40*cos(i*1.17);
+        if(i%4==0){ x=42+(i*137)%230; y=72+16*sin(i); }
+        o<<"<use href='#plum' transform='translate("<<x-62*push<<" "<<y-27*push<<") scale("<<.33+.083*(i%8)<<") rotate("<<i*137<<")'/>";
+    }
+    for(int i=0;i<2;i++){
+        double x=i?999+48*push:127-62*push,y=i?590:408;
+        o<<"<g transform='translate("<<x<<" 0) rotate("<<1.3*sin(2*a+i)<<")'><path stroke='#37253a' stroke-width='4' d='M0 0V"<<y<<"'/>"
+         <<"<use href='#lamp' transform='translate(0 "<<y<<") scale("<<(i?.84:1.07)<<")'/></g>";
+    }
+}
+inline void petals(std::ostream& o,double t,int pass){
+    double a=t*pi/5;
+    for(int i=0;i<34;i++){
+        if((i%5==0)!=bool(pass))continue;
+        double f=std::fmod(t*.1+i*.61803399,1.);
+        double y=2160*f-120;
+        double x=std::fmod(1400+(i*173)%1400+490*f+84*sin(a*2+i),1400.)-160;
+        double alpha=pass?.81:.68;
+        if(pass)alpha*=std::max(ramp(std::abs(x-540),220,330),ramp(y,900,1170));
+        o<<"<path fill='"<<(i%2?"#ffd4cf":"#eda6b6")<<"' opacity='"<<alpha
+         <<"' transform='translate("<<x<<" "<<y<<") rotate("<<i*17+360*f+40*sin(a*3+i)<<") scale("
+         <<(pass?1.42:.38+i%4*.11)<<" "<<(.2+.63*std::abs(sin(i+4*a)))<<")' d='M-14 2Q-7 -14 13 -5L10 0L16 1Q1 13 -14 2'/>";
+    }
+}
+inline void showcase(std::ostream& o,double t,Pose p){
+    double u=std::fmod(t,10.);
+    double push=hold(u,3.56,7.74,2.05);
+    double h=2540*std::pow(.247,push);
+    Camera c{500, 190+h*(.398-.24*push), h};
+    o<<R"_(<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">)_";
+    landscape(o,t*pi/5,push);
+    petals(o,t,0);
+    frame(o,t,p,c);
+    petals(o,t,1);
+    o<<"</svg>";
+}
+}
+
+
+
+===== END Scene.hpp =====
+
+===== Sequence.hpp =====
+#pragma once
+#include "Film.hpp"
+#include <vector>
+#include <stdexcept>
+namespace lady::motion {
+// A cut is made only at a matching stance and cadence. A cruise clip may
+// be repeated or omitted. Time past the last clip holds its end pose.
+struct Playback {
+    Action action;
+    double localSeconds, worldX, speed;
+    bool left;
+    void cutout(std::ostream& out,Pose p={})const{
+        animate(out,action,localSeconds,p,left);
+    }
+    // Use in an existing SVG in the unscaled profile coordinates.
+    // The starting root is x=0. Feet meet the pavement at y=1004.
+    void scene(std::ostream& out,Pose p={})const{
+        double t=flowTime(action,localSeconds);
+        out<<"<g transform='translate("<<worldX<<" 0) scale("<<(left?-1:1)<<" 1)'>";
+        sidePose(out,{Pace::Flow,t},perform(t,p));
+        out<<"</g>";
+    }
+};
+class Sequence {
+    struct Part {Action act; double time,x;};
+    std::vector<Part> parts;
+    double seconds=0,travel=0;
+    Pace state=Pace::Rest;
+public:
+    double length()const{return seconds;}
+    Sequence& add(Action a,int count=1){
+        if(count<0)throw std::invalid_argument("Negative repeat count");
+        Pace start,end;
+        switch(a){
+            case Action::Flow:start=end=Pace::Rest;break;
+            case Action::StartWalk:start=Pace::Rest;end=Pace::Walk;break;
+            case Action::CruiseWalk:start=end=Pace::Walk;break;
+            case Action::WalkToRun:start=Pace::Walk;end=Pace::Run;break;
+            case Action::CruiseRun:start=end=Pace::Run;break;
+            case Action::RunToWalk:start=Pace::Run;end=Pace::Walk;break;
+            case Action::WalkToStop:start=Pace::Walk;end=Pace::Rest;break;
+            default:throw std::invalid_argument("Use the Flow set for matched transitions");
+        }
+        if(count==0)return *this;
+        if((!parts.empty() && start!=state)||(count>1&&start!=end))
+            throw std::invalid_argument("Incompatible transition");
+        for(int i=0;i<count;i++){
+            parts.push_back({a,seconds,travel});
+            seconds+=duration(a);
+            travel+=travelX(a,duration(a));
+        }
+        state=end;
+        return *this;
+    }
+    Playback at(double t,bool left=false)const{
+        if(parts.empty())throw std::logic_error("Empty sequence");
+        t=std::clamp(t,0.,seconds);
+        auto i=std::upper_bound(parts.begin(),parts.end(),t,[](double x,const Part& p){return x<p.time;});
+        const auto& part=*std::prev(i);
+        double dt=t-part.time,sign=left?-1:1;
+        return {part.act,dt,sign*(part.x+travelX(part.act,dt)),
+                sign*flow::speed(flowTime(part.act,dt)),left};
+    }
+};
+}
+
+===== END Sequence.hpp =====
+
+===== Silk.hpp =====
+#pragma once
+namespace lady::motion {
+// A damped chain simulated for several cycles before sampling. Positions
+// live in the tracking camera's coordinates so that the tips can lag the
+// shoulder. Wind is the air velocity relative to the translating runner.
+struct HairCycle {
+    static constexpr int pieces=24, frames=240;
+    using Chain=std::array<V,pieces+1>;
+    Chain path[frames];
+    explicit HairCycle(Pace pace){
+        Beat b{pace,0};
+        double dt=1/(frames*b.hz()), seg=408./pieces;
+        auto pin=[&](){return V{b.pelvicX()+5.7*b.lean(),.77*b.bob()};};
+        V root=pin();
+        Chain cur{},prev{};
+        for(int k=0;k<=pieces;k++)cur[k]=prev[k]=root+dir(b.sprint()?-47:-18)*(seg*k);
+        for(int tick=0;tick<frames*10;tick++){
+            b.t=tick*dt;
+            root=pin();
+            cur[0]=root;
+            for(int i=1;i<=pieces;i++){
+                double u=double(i)/pieces;
+                V velocity=(cur[i]-prev[i])*(1/dt);
+                V air={-b.velocity()-velocity.x,-velocity.y};
+                // Quadratic drag, plus gravity and bending stiffness.
+                V force=air*((b.sprint()?.0031:.004)*length(air)*(1.2-.55*u))+V{0,5810};
+                V next=cur[i]+velocity*(dt*std::exp(-3*dt))+force*(dt*dt);
+                prev[i]=cur[i];cur[i]=next;
+            }
+            for(int pass=0;pass<11;pass++){
+                for(int i=1;i<pieces;i++)
+                    cur[i]=cur[i]+(cur[i-1]+cur[i+1]-cur[i]*2)*.053;
+                for(int i=1;i<=pieces;i++){
+                    V v=cur[i]-cur[i-1], correction=v-normal(v)*seg;
+                    if(i>1)cur[i-1]=cur[i-1]+correction*.48;
+                    cur[i]=cur[i]-correction*(i>1?.52:1.);
+                }
+            }
+            // Record tangents, then reconstruct the ribbon at constant length.
+            if(tick>=frames*9){
+                Chain& out=path[tick%frames];
+                for(int k=1;k<=pieces;k++)out[k]=normal(cur[k]-cur[k-1]);
+                out[0]=out[1];
+            }
+        }
+    }
+    double angle(double phase,int j)const{
+        double time=frac(phase)*frames;
+        int i=int(time)%frames,k=j/2;
+        auto sample=[&](int f){return (path[f][k]+path[f][(j+1)/2])*.5;};
+        V d=sample(i)*(1-frac(time))+sample((i+1)%frames)*frac(time);
+        return std::atan2(-d.x,d.y);
+    }
+};
+inline const HairCycle& cycle(bool run){
+    if(run){static const HairCycle fast(Pace::Run);return fast;}
+    static const HairCycle slow(Pace::Walk);return slow;
+}
+} // namespace
+
+===== END Silk.hpp =====
+
+===== Stride.hpp =====
+#pragma once
+#include "Tempo.hpp"
+// Kinematics in the 1024-unit drawing plane. Positive Y points down.
+// Time is in seconds. One phase is a complete left/right stride.
+namespace lady::motion {
+enum class Pace { Rest, Walk, Run, Flow };
+struct Beat {
+    Pace pace;
+    double t;
+    bool flowing()const{return pace==Pace::Flow;}
+    double runMix()const{return flowing()?flow::fast(t):double(sprint());}
+    double activity()const{return flowing()?flow::load(t):double(!still());}
+    bool still()const{return pace==Pace::Rest;}
+    bool sprint()const{return pace==Pace::Run;}
+    double hz()const{return still()?.25:sprint()?1.5:1.;}
+    double phase()const{return flowing()?flow::phase(t):t*hz();}
+    double z()const{return 2*pi*phase();}
+    double support()const{return sprint()?.365:.615;}
+    double stride()const{return sprint()?1096.:674.;}
+    double velocity()const{return flowing()?flow::speed(t):still()?0:stride()*hz();}
+    double roll()const{return still()?0:sin(z()+.38);}
+    // Walk is an inverted pendulum. Run compresses under load and has
+    // a short ballistic interval between toe-off and the next contact.
+    double bob()const{
+        if(flowing()){
+            double p=phase();
+            return flow::settle(t)+activity()*mix(Beat{Pace::Walk,p}.bob(),Beat{Pace::Run,p/1.5}.bob(),runMix());
+        }
+        if(still())return 1.45*sin(z());
+        if(!sprint())return 10.7*cos(2*z()-.72)+.88*cos(4*z()-.4);
+        const double q=frac(phase()*2)*.5, end=support(), flight=.5-end;
+        const double g=5930./(hz()*hz()), v=.5*g*flight;
+        if(q>end) return -11+v*(q-.5)+.5*g*(q-.5)*(q-.5);
+        double f=q/end;
+        return -11+v*end*f*(1-f)+11.2*std::pow(sin(pi*f),2)*(1+.24*cos(pi*f));
+    }
+    double lean()const{
+        if(flowing())return flow::pitch(t)+activity()*mix(Beat{Pace::Walk,phase()}.lean(),
+            Beat{Pace::Run,phase()/1.5}.lean(),runMix());
+        return still()?0:sprint()?8.3+.84*sin(2*z()-.92)+.21*cos(z()):2.4+.56*sin(2*z()-.52);
+    }
+    double pelvicX()const{return activity()*mix(2.3,3.8,runMix())*sin(2*z()+.5)
+        +(flowing()?(-5*flow::impulse(t,.54,1.02)+7*flow::impulse(t,14.25,14.86)):0);}
+    double sway()const{return still()?0:(sprint()?8.5:15)*sin(z()+.37);}
+};
+struct Step{V knee,foot; double roll; V hip;};
+struct Knot{double phase,value,slope;};
+// Cubic keys use velocities measured in distance per complete stride.
+inline double curve(double q,std::initializer_list<Knot> ks){
+    auto k=ks.begin();
+    for(auto j=k+1;j!=ks.end();k=j++){
+        if(q<=j->phase){
+            double h=j->phase-k->phase,u=unit((q-k->phase)/h);
+            return mix(k->value,j->value,ease(u))+h*u*(1-u)*((1-u)*k->slope-u*j->slope);
+        }
+    }
+    return k->value;
+}
+inline V pivot(double degrees){
+    const double r=degrees*pi/180, radius=degrees<0?-29:80;
+    return {radius*(1-cos(r))+35*sin(r),1004-radius*sin(r)-35*cos(r)};
+}
+inline Step solveLeg(V hip,V foot,double a){
+    V axis=foot-hip;
+    constexpr double thigh=264, shin=257;
+    double distance=length(axis);
+    double along=(thigh*thigh-shin*shin+distance*distance)/(2*distance);
+    double height=std::sqrt(std::max(0.,thigh*thigh-along*along));
+    V knee=hip+normal(axis)*along+perp(normal(axis))*height;
+    return {knee,foot,a,hip};
+}
+inline Step flowStep(Beat,double);
+inline Step footfall(Beat b,double phase){
+    if(b.flowing())return flowStep(b,phase);
+    const bool run=b.sprint();
+    const double q=frac(phase),d=b.support(),stride=b.stride(),strike=run?116:179;
+    const double landAngle=run?-5:-16, pushAngle=run?42:46;
+    const V start=pivot(landAngle)+V{strike,0};
+    const V leave=pivot(pushAngle)+V{strike-stride*d,0};
+    double a;
+    V foot;
+    if(q<=d){
+        // The active pivot (heel or toe) is stationary in world space.
+        a=landAngle*(1-ease(q/(run?.068:.127)))+pushAngle*ramp(q,run?.179:.427,d);
+        foot=pivot(a)+V{strike-stride*q,0};
+    }else if(run){
+        foot.x=curve(q,{{d,leave.x,-stride},{.444,-281,0},{.58,-182,1260},{.731,19,1380},{.894,180,0},{1,start.x,-stride}});
+        foot.y=curve(q,{{d,leave.y,0},{.405,898,-980},{.557,728,0},{.714,802,790},{.891,935,382},{1,start.y,0}});
+        a=curve(q,{{d,pushAngle,0},{.5,70,0},{.676,38,-217},{.871,-9,0},{1,landAngle,0}});
+    }else{
+        foot.x=curve(q,{{d,leave.x,-stride},{.647,-208,0},{.764,-66,1840},{.866,107,1400},{.96,184,0},{1,start.x,-stride}});
+        foot.y=curve(q,{{d,leave.y,0},{.682,890,0},{.804,923,379},{.894,943,6},{1,start.y,0}});
+        a=curve(q,{{d,pushAngle,0},{.661,52,0},{.78,13,-369},{.922,-19,0},{1,landAngle,0}});
+    }
+    // Axial rotation advances the swinging hip and retracts the stance hip.
+    V hip={b.pelvicX()+(run?11:14)*cos(2*pi*q+.39),(run?486:465)+b.bob()+2.3*sin(2*pi*q)};
+    return solveLeg(hip,foot,a);
+}
+}
+
+
+#include "Footsteps.hpp"
+
+===== END Stride.hpp =====
+
+===== Tempo.hpp =====
+#pragma once
+// Distances use the same unscaled profile coordinates as Stride.hpp.
+// Cadence and speed have separate integrals. Neither resets at a cut.
+namespace lady::motion::flow {
+inline double integral(double t,double a,double b){
+    double u=unit((t-a)/(b-a));
+    return (b-a)*u*u*u*(1-.5*u)+std::max(0.,t-b);
+}
+inline double moving(double t){return ramp(t,.91,1.99)-ramp(t,13.60,14.65);}
+inline double fast(double t){return ramp(t,5.5,6.5)-ramp(t,9.5,10.5);}
+inline double extra(double t){return integral(t,5.5,6.5)-integral(t,9.5,10.5);}
+inline double speed(double t){return 674*moving(t)+970*fast(t);}
+inline double distance(double t){
+    return 674*(integral(t,.91,1.99)-integral(t,13.60,14.65))+970*extra(t);
+}
+inline double phase(double t){return t+.5*extra(t);}
+inline double load(double t){return ramp(t,.96,1.97)-ramp(t,13.69,14.68);}
+inline double impulse(double t,double a,double b){
+    double u=unit((t-a)/(b-a));
+    return 16*u*u*(1-u)*(1-u);
+}
+inline double pitch(double t){
+    return 3.9*impulse(t,.63,1.94)+4.3*impulse(t,5.01,6.52)
+        -4.6*impulse(t,9.12,10.86)-4.0*impulse(t,13.34,14.59)
+        +1.2*impulse(t,14.34,15.21);
+}
+inline double settle(double t){
+    return 10.2*hold(t,9.98,10.42,.29)+7.7*impulse(t,.64,1.34)+5.4*impulse(t,14.14,14.84)
+        -1.3*impulse(t,14.65,15.37)+(1-load(t))*1.35*sin(pi*t*.875);
+}
+// A damped response to forward acceleration. Return to the periodic
+// solution at clip handles, so arbitrary numbers of cruise cycles can fit.
+inline double inertia(double t){
+    struct Response{
+        std::array<double,3841> v{};
+        Response(){
+            double velocity=0;
+            for(int i=1;i<=3840;i++){
+                double time=i/240.;
+                double acceleration=(speed(time)-speed(time-1./240))*240;
+                velocity+=(.031*acceleration-94*v[i-1]-11*velocity)/240;
+                v[i]=v[i-1]+velocity/240;
+            }
+        }
+    };
+    static const Response r;
+    double x=std::clamp(t*240.,0.,3839.99);
+    int i=int(x);
+    double gate=hold(t,.9,2.48,.42)+hold(t,5.37,6.68,.23)
+              +hold(t,9.37,10.68,.23)+hold(t,13.59,15.65,.32);
+    return mix(r.v[i],r.v[i+1],x-i)*gate;
+}
+}
+
+
+
+===== END Tempo.hpp =====
+
+===== ViewShots.hpp =====
+// Included by track.cpp after the landscape drawing functions.
+inline void projectedRunner(std::ostream& o,RunView view,double time,double x,
+                            double y,double size,int number=0){
+    using namespace lady::motion;
+    bool profile=view==RunView::Left||view==RunView::Right;
+    Beat b{Pace::Run,time};
+    o<<"<g transform='translate("<<x<<" "<<y<<") scale("<<size<<") translate(0 -1004)'>";
+    o<<"<ellipse fill='url(#contact)' opacity='.34' cy='1004' rx='"<<(profile?305:207)<<"' ry='23'/>";
+    for(int leg:{0,1}){
+        Step f=footfall(b,b.phase()+leg*.5);
+        double h=std::max(0.,pivot(f.roll).y-f.foot.y);
+        double sx=profile?(view==RunView::Left?-1:1)*(f.foot.x+23):(view==RunView::Rear?1:-1)*(leg?-29:29);
+        o<<"<ellipse fill='url(#contact)' opacity='"<<.94*std::exp(-h/40)
+         <<"' cx='"<<sx<<"' cy='1004' rx='"<<(profile?94:52)+.2*h<<"' ry='11'/>";
+    }
+    std::ostringstream part;
+    part<<std::fixed<<std::setprecision(4);
+    lady::Pose p; p.smile=.12;
+    runView(part,view,time,p);
+    o<<instance(part.str(),"run"+std::to_string(number)+"-")<<"</g>";
+}
+inline void lineup(std::ostream& o,double t){
+    o<<R"_(<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+<linearGradient id="air" x2=".1" y2="1"><stop stop-color="#bbcedf"/><stop offset=".42" stop-color="#e5e9ea"/><stop offset=".77" stop-color="#f8ecdf"/><stop offset=".95" stop-color="#cdd4dc"/><stop offset="1" stop-color="#bbc6d3"/></linearGradient>
+<radialGradient id="contact"><stop stop-color="#1c233c"/><stop offset="1" stop-color="#37405a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1920" height="1080" fill="url(#air)"/>
+<circle cx="960" cy="388" r="315" fill="#fff4dd" opacity=".58"/>
+<path d="M0 749Q155 730 249 773Q479 820 684 763T1164 779Q1419 854 1920 710V850H0Z" fill="#acbdc9" opacity=".24"/>
+<path d="M0 787Q346 837 681 788T1187 816Q1540 778 1920 790V857H0Z" fill="#91a3b4" opacity=".19"/>
+<path d="M0 858H1920M0 872H1920" stroke="#f9f2e9" stroke-width="3"/>)_";
+    projectedRunner(o,RunView::Left,t,259,988,.87,0);
+    projectedRunner(o,RunView::Front,t,765,988,.87,1);
+    projectedRunner(o,RunView::Rear,t,1155,988,.87,2);
+    projectedRunner(o,RunView::Right,t,1661,988,.87,3);
+    o<<"</svg>";
+}
+// A pier seen along its length. The camera moves more slowly than the
+// runner. Its speed also determines the apparent motion of the joints.
+inline void pier(std::ostream& o,bool rear,double t){
+    double travel=(rear?1:-1)*1110*t;
+    lake(o,(rear?1140.:360.)+.029*travel,t);
+    o<<R"_(<rect y="906" width="1920" height="174" fill="#a0b4bf"/>
+<path d="M-235 1080L873 751H1047L2155 1080Z" fill="url(#shore)"/>
+<path d="M-219 1080L873 751H1047L2139 1080M-114 1080L879 751M2034 1080L1041 751" stroke="#fff2de" stroke-width="4" fill="none"/>
+<path d="M394 1080L916 751M1526 1080L1004 751" stroke="#8a8182" stroke-width="2" opacity=".51"/>)_";
+    for(int j=60;j>=-10;j--){
+        double depth=3680+j*530.-travel;
+        if(depth<2240)continue;
+        double u=3340/depth;
+        double y=725+256*u,half=862*u;
+        o<<"<path d='M"<<960-half<<" "<<y<<"h"<<2*half
+         <<"' stroke='#867c83' stroke-width='"<<2.9*u<<"' opacity='.56'/>";
+        if(j%3==0)for(double side:{-1.,1.}){
+            o<<"<g transform='translate("<<960+side*half<<" "<<y<<") scale("<<u<<")'>"
+             <<R"_(<path fill="#4a5366" d="M-26 0V-156H26V0Z"/><path fill="#374252" d="M-26 0V-156H-8V0Z"/>
+<path fill="#ede1cc" d="M-31 -153V-165L0 -174L31 -165V-153Z"/>
+<path fill="#c8b3a5" d="M-30 -141H30V-131H-30Z"/></g>)_";
+        }
+    }
+    double scale=3340/(rear?3590+534*t:4658-534*t);
+    projectedRunner(o,rear?RunView::Rear:RunView::Front,t,960,725+256*scale,scale);
+    o<<"</svg>";
+}
+inline void viewsShot(std::ostream& o,double t){
+    if(t<4){lineup(o,t);return;}
+    double local=std::fmod(t,2.);
+    if(t<6|| (t>=8&&t<10)){pier(o,t>=8,local);return;}
+    bool left=t>=10;
+    double scale=.895, speed=Beat{Pace::Run,0}.velocity()*scale;
+    double offset=(speed-375)*local;
+    double camera=left?4190-offset:offset;
+    lake(o,camera,local);
+    pavement(o,camera);
+    double x=582+375*local;
+    projectedRunner(o,left?RunView::Left:RunView::Right,local,left?1920-x:x,975,scale);
+    o<<"</svg>";
+}
+
+===== END ViewShots.hpp =====
+
+===== check.cpp =====
+#include "Film.hpp"
+#include <iostream>
+using namespace lady::motion;
+int main() {
+    for(Pace pace : {Pace::Walk, Pace::Run}) {
+        double drift=0, penetration=0, stretch=0, repeat=0;
+        for(int i=0;i<10000;++i) {
+            double phase=i/10000.;
+            Beat b{pace,phase/Beat{pace,0}.hz()};
+            for(double side : {0.,.5}) {
+                double q=frac(phase+side);
+                Step s=footfall(b,q);
+                V ground=s.foot-pivot(s.roll);
+                if(q<=b.support()) {
+                    V expected={(b.sprint()?116.:179.)-b.stride()*q,0};
+                    drift=std::max(drift,length(ground-expected));
+                }
+                penetration=std::max(penetration,ground.y);
+                stretch=std::max({stretch,std::abs(length(s.hip-s.knee)-264.),std::abs(length(s.knee-s.foot)-257.)});
+                Step next=footfall({pace,b.t+2.},phase+side+2*b.hz());
+                repeat=std::max({repeat,length(s.foot-next.foot),length(s.knee-next.knee),std::abs(s.roll-next.roll)});
+                if(!std::isfinite(s.roll+ground.y+ground.x+s.knee.x+s.knee.y))return 2;
+            }
+        }
+        std::cout<<(pace==Pace::Run?"Run":"Walk")<<" pivot drift "<<drift<<", penetration "<<penetration
+                 <<", segment error "<<stretch<<", loop error "<<repeat<<"\n";
+        if(std::max({drift,penetration,stretch,repeat})>1e-7)return 1;
+    }
+}
+
+===== END check.cpp =====
+
+===== check_flow.cpp =====
+#include "Sequence.hpp"
+#include <iostream>
+using namespace lady::motion;
+int main(){
+    Sequence seq;
+    seq.add(Action::StartWalk).add(Action::CruiseWalk).add(Action::WalkToRun)
+       .add(Action::CruiseRun).add(Action::RunToWalk).add(Action::CruiseWalk)
+       .add(Action::WalkToStop);
+    double drift=0,ground=0,stretch=0,error=0,join=0;
+    for(int j=0;j<=160000;++j){
+        double t=j/10000.;
+        Beat b{Pace::Flow,t};
+        Playback cur=seq.at(t);
+        error=std::max({error,std::abs(cur.worldX-flow::distance(t)),std::abs(cur.speed-flow::speed(t)),
+                        std::abs(cur.worldX+seq.at(t,true).worldX)});
+        for(double side:{0.,.5}){
+            Step s=footfall(b,b.phase()+side);
+            auto contact=flow::sample(b,b.phase()+side);
+            V base=s.foot-pivot(s.roll);
+            if(contact.planted)
+                drift=std::max(drift,length(base+V{cur.worldX-contact.anchor,0}));
+            ground=std::max(ground,base.y);
+            stretch=std::max({stretch,std::abs(length(s.hip-s.knee)-264.),std::abs(length(s.knee-s.foot)-257.)});
+            if(!std::isfinite(s.knee.y+s.knee.x+base.x+base.y+s.roll))return 2;
+            Beat other{Pace::Flow,flowTime(cur.action,cur.localSeconds)};
+            auto rhs=footfall(other,other.phase()+side);
+            join=std::max({join,length(s.foot-rhs.foot),length(s.knee-rhs.knee),std::abs(s.roll-rhs.roll)});
+        }
+    }
+    for(auto a:{Action::CruiseWalk,Action::CruiseRun,Action::Flow}){
+        Beat l{Pace::Flow,flowTime(a,0)},r{Pace::Flow,flowTime(a,duration(a))};
+        for(double side:{0.,.5}){
+            Step x=footfall(l,l.phase()+side),y=footfall(r,r.phase()+side);
+            join=std::max({join,length(x.foot-y.foot),length(x.knee-y.knee),std::abs(x.roll-y.roll)});
+        }
+    }
+    std::cout<<"Support drift "<<drift<<", ground penetration "<<ground<<", leg error "<<stretch
+             <<", sequence displacement error "<<error<<", pose error "<<join<<"\n";
+    if(std::max({drift,ground,stretch,error,join})>1e-6)return 1;
+    Sequence shortTake;
+    shortTake.add(Action::StartWalk).add(Action::WalkToRun).add(Action::RunToWalk).add(Action::WalkToStop);
+    if(shortTake.length()!=10 || shortTake.at(10).speed!=0)return 3;
+    try{shortTake.add(Action::CruiseRun);return 4;}catch(const std::invalid_argument&){}
+}
+
+===== END check_flow.cpp =====
+
+===== check_views.cpp =====
+#include "Film.hpp"
+#include <iostream>
+#include <sstream>
+using namespace lady::motion;
+std::string frame(Action a,double t){
+    std::ostringstream o;
+    o<<std::fixed<<std::setprecision(4);
+    animate(o,a,t);
+    return o.str();
+}
+int main(){
+    for(Action a:{Action::RunFront,Action::RunRear,Action::RunLeft,Action::RunRight}){
+        auto start=frame(a,0);
+        if(duration(a)!=2 || start!=frame(a,2) || start==frame(a,.175))return 1;
+        for(int i=0;i<120;i++){
+            auto s=frame(a,i/60.);
+            if(s.find("nan")!=std::string::npos || s.find("inf")!=std::string::npos ||
+               s.find("</svg>")==std::string::npos)return 2;
+        }
+    }
+    std::cout<<"Four 2-second cycles passed. Checked 480 poses and exact endpoint matches.\n";
+}
+
+===== END check_views.cpp =====
+
+===== main.cpp =====
+#include "Sequence.hpp"
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <vector>
+#include <cstdint>
+#include <stdexcept>
+
+// RMS envelope on mono 16 kHz signed little-endian PCM. This estimates jaw
+// opening, not phonemes. A robust peak prevents a single pop from muting speech.
+std::vector<double> envelope(const std::string& path,int fps){
+    std::ifstream f(path,std::ios::binary);
+    if(!f)throw std::runtime_error("Cannot read PCM input");
+    std::vector<double> levels;
+    int n=0;
+    while(f){
+        double sum=0;
+        int count=0;
+        int next=int((levels.size()+1)*16000/fps);
+        while(n<next){
+            int lo=f.get(), hi=f.get();
+            if(hi<0)break;
+            double x=(lo+256*(hi<128?hi:hi-256))/32768.;
+            sum+=x*x; ++n; ++count;
+        }
+        if(count)levels.push_back(std::sqrt(sum/count));
+    }
+    if(levels.empty())throw std::runtime_error("Empty audio input");
+    auto sorted=levels;
+    std::sort(sorted.begin(),sorted.end());
+    double ref=std::max(.0005,sorted[sorted.size()*96/100]);
+    double last=0;
+    for(double& v:levels){
+        double target=std::pow(lady::unit((v/ref-.065)/.98),.64);
+        last=v=last+(target-last)*(1-std::exp(-1./(fps*(target>last?.019:.046))));
+    }
+    return levels;
+}
+
+int main(int argc,char** argv) try {
+    using namespace lady;
+    using namespace motion;
+    std::string dir=argc>1?argv[1]:"frames", mode=argc>2?argv[2]:"walk";
+    int fps=argc>3?std::stoi(argv[3]):60;
+    if(fps<1||fps>120) throw std::runtime_error("Use 1 to 120 fps.");
+    bool left=argc>5&&std::string(argv[5])=="1";
+    std::array<std::string,23> names={"idle","walk","run","wave","wait","reach","chase","film","side","back","backwalk","backrun","flow","startwalk","cruisewalk","walktorun","cruiserun","runtowalk","walktostop","runfront","runrear","runleft","runright"};
+    auto parse=[&](const std::string& name){
+        auto it=std::find(names.begin(),names.end(),name);
+        if(it==names.end())throw std::runtime_error("Unknown action: "+name);
+        return Action(it-names.begin());
+    };
+    Sequence route;
+    bool custom=mode=="sequence";
+    Action action=custom?Action::Flow:parse(mode);
+    if(custom){
+        if(argc<7)throw std::runtime_error("Specify actions after the direction flag.");
+        for(int i=6;i<argc;i++)route.add(parse(argv[i]));
+    }else if(isFlow(action))route.add(action);
+    std::vector<double> voice;
+    if(argc>4&&std::string(argv[4])!="-")voice=envelope(argv[4],fps);
+    bool story=mode=="film"||mode=="chase";
+    int count=voice.empty()||story||isFlow(action)?int(duration(action)*fps):int(voice.size());
+    if(custom)count=int(route.length()*fps);
+    std::filesystem::create_directories(dir);
+    if(isFlow(action)){
+        std::ofstream csv(std::filesystem::path(dir)/"travel.csv");
+        csv.exceptions(std::ios::badbit|std::ios::failbit);
+        csv<<"frame,seconds,x_720px,velocity_720px_per_second\n"<<std::fixed<<std::setprecision(6);
+        for(int i=0;i<=count;i++){
+            auto state=route.at(double(i)/fps,left);
+            double scale=flowScale*720/1080;
+            csv<<i<<","<<double(i)/fps<<","<<state.worldX*scale<<","<<state.speed*scale<<"\n";
+        }
+    }
+    for(int i=0;i<count;++i){
+        double t=double(i)/fps;
+        Pose p;
+        p.jaw=i<int(voice.size())?voice[i]*.88:0;
+        p.round=p.jaw*(.36+.31*std::sin(15*t));
+        p.smile=.3;
+        if(isRunView(action))p.smile=.12;
+        else if(isFlow(action))p.smile=0;
+        else if(story){
+            for(double b:{1.14,3.15,4.76,6.98,8.39,10.66,12.54,13.94})
+                p.lids=std::max(p.lids,hold(t,b,b+.04,.085));
+            p.gaze=.81*hold(t,1.76,3.41,.16)+.8*hold(t,12.51,14.75,.3);
+            p.lookY=.58*hold(t,13.15,14.84,.37);
+            p.smile=.17+.69*hold(t,1.9,3.45,.5)+.64*hold(t,12.87,14.8,.35);
+            p.tilt=-3.6*hold(t,1.48,2.88,.58)+4.1*hold(t,12.95,14.6,.54);
+            p.surprise=.86*hold(t,.48,.94,.27);
+        }else{
+            double q=std::fmod(t,duration(action));
+            p.lids=hold(q,1.08,1.12,.09);p.smile=.58;
+            p.tilt=2.4*std::sin(q*pi*.5);
+        }
+        std::ostringstream name;
+        name<<dir<<'/'<<std::setfill('0')<<std::setw(6)<<i<<".svg";
+        std::ofstream o(name.str());
+        o.exceptions(std::ios::badbit|std::ios::failbit);
+        o<<std::fixed<<std::setprecision(4);
+        if(custom)route.at(t,left).cutout(o,p);
+        else animate(o,action,t,p,left);
+    }
+    return 0;
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
+
+
+===== END main.cpp =====
+
+===== model_sheet.cpp =====
+#include "Film.hpp"
+#include <fstream>
+#include <iostream>
+#include <filesystem>
+#include <sstream>
+#include <iomanip>
+using namespace lady::motion;
+
+#include "Instances.hpp"
+void sheet(std::ostream& o, double time){
+    Pace speed=time<2?Pace::Rest:time<5?Pace::Walk:Pace::Run;
+    double t=time-(speed==Pace::Run?5:speed==Pace::Walk?2:0);
+    Beat beat{speed,t};
+    double size=speed==Pace::Rest?.993:speed==Pace::Walk?.938:.817;
+    o<<R"_(<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+<linearGradient id="paper" x2="0" y2="1"><stop stop-color="#d5dfe6"/><stop offset=".65" stop-color="#f2efeb"/><stop offset="1" stop-color="#c3d0d9"/></linearGradient>
+<radialGradient id="shade"><stop stop-color="#223350" stop-opacity=".29"/><stop offset="1" stop-color="#586478" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1920" height="1080" fill="url(#paper)"/>)_";
+    for(int i=0;i<3;i++){
+        double x=340+620*i;
+        o<<"<circle cx='"<<x<<"' cy='318' r='258' fill='#faf3e9' opacity='.68'/>";
+        o<<"<circle cx='"<<x<<"' cy='318' r='268' fill='none' stroke='#fff5e7' stroke-width='2'/>";
+        o<<"<ellipse cx='"<<x<<"' cy='1023' rx='221' ry='29' fill='url(#shade)'/>";
+        std::ostringstream part;
+        part<<std::fixed<<std::setprecision(3);
+        lady::Pose p;
+        p.lids=std::max(lady::hold(time,1.37,1.41,.08),lady::hold(time,4.08,4.13,.08));
+        if(i==1)backPose(part,beat);
+        else sidePose(part,beat,p,i==0);
+        o<<"<g transform='translate("<<x<<" 1023) scale("<<(i?size:-size)<<" "<<size<<") translate(0 -1004)'>"
+         <<instance(part.str(),"figure"+std::to_string(i)+"-")<<"</g>";
+    }
+    o<<"</svg>";
+}
+int main(int argc,char** argv){
+    double fps=argc>2?std::stod(argv[2]):60;
+    std::string dir=argc>1?argv[1]:"sheets";
+    std::filesystem::create_directories(dir);
+    for(int i=0;i<9*fps;i++){
+        std::ostringstream path;
+        path<<dir<<"/"<<std::setw(6)<<std::setfill('0')<<i<<".svg";
+        std::ofstream o(path.str());
+        sheet(o,i/fps);
+        if(!o.flush())return 1;
+    }
+}
+
+===== END model_sheet.cpp =====
+
+===== track.cpp =====
+#include "Film.hpp"
+#include "Instances.hpp"
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
+#include <sstream>
+using namespace lady::motion;
+
+void lake(std::ostream& o,double camera,double t){
+    o<<R"_(<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+<linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#6982a3"/><stop offset=".43" stop-color="#e7ccc3"/><stop offset=".8" stop-color="#fff0ca"/></linearGradient>
+<linearGradient id="shore" x2="0" y2="1"><stop stop-color="#a9989e"/><stop offset=".22" stop-color="#f1dfca"/><stop offset="1" stop-color="#aca4af"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#8598ae"/><stop offset=".58" stop-color="#cbd4d3"/><stop offset="1" stop-color="#dcb99e"/></linearGradient>
+<radialGradient id="sunlight"><stop stop-color="#fff6c8" stop-opacity=".97"/><stop offset=".38" stop-color="#ffefc3" stop-opacity=".38"/><stop offset="1" stop-color="#ffdcab" stop-opacity="0"/></radialGradient>
+<radialGradient id="contact"><stop stop-color="#242137" stop-opacity=".94"/><stop offset="1" stop-color="#41344c" stop-opacity="0"/></radialGradient>
+<g id="rush" stroke-linecap="round">
+<path d="M0 0Q-2 -42 -31 -61M5 -5Q5 -45 36 -55M5 0Q16 -26 12 -90M0 0L-44 -29" fill="none" stroke="#5f6477" stroke-width="3"/>
+<path d="M0 0Q-46 -95 -49 -90L-28 -12L-62 -40L-21 -1ZM2 1L54 -57L16 -8L7 -47Z" fill="#67707a"/>
+<path d="M12 -83L9 -112M-26 -57L-43 -75" stroke="#b48677" stroke-width="6"/></g>
+</defs><rect width="1920" height="1080" fill="url(#dawn)"/>)_";
+    double sun=1495-camera*.009;
+    o<<"<g transform='translate("<<sun<<" 300)'><circle r='427' fill='url(#sunlight)'/><circle r='117' fill='#fff4d5'/></g>";
+    for(int i=0;i<10;i++){
+        double x=-610+std::fmod(i*632.+2910-camera*.02,2800.);
+        o<<"<path transform='translate("<<x<<" "<<100+i*53<<") scale("<<.47+.12*(i%6)<<" 1)' fill='#fff1df' opacity='.28' d='M0 0 Q170 -16 280 -5L550 0L227 6L322 12L35 9L140 4Z'/>";
+    }
+    for(int layer=0;layer<4;layer++){
+        const char* colors[]={"#b6abb2","#989ba9","#788ca1","#637c90"};
+        o<<"<path fill='"<<colors[layer]<<"' d='M-100 745";
+        for(int k=-10;k<193;k++){
+            double wx=22*k, x=wx-camera*(.028+layer*.039),u=wx*.0059+layer*42;
+            double y=470+74*layer+(107-14*layer)*sin(u)+34*sin(2.7*u+.8)+12*cos(5.3*u)+6*sin(8.2*u);
+            o<<"L"<<x<<" "<<std::min(y,749.);
+        }
+        o<<"V795H-100Z'/>";
+    }
+    o<<"<rect y='734' width='1920' height='185' fill='url(#water)'/>";
+    for(int j=0;j<76;j++){
+        double x=std::fmod(6265+j*391.-camera*(.18+.002*j),2090.)-130;
+        o<<"<path stroke='#faf2e6' stroke-width='"<<1+j%3<<"' opacity='.49' d='M"<<x<<" "<<740+2*j<<"h"<<32+j%6*24<<"'/>";
+    }
+    for(int i=0;i<24;i++)
+        o<<"<ellipse fill='#ffecc7' opacity='.63' cx='"<<sun+47*sin(i*6.7+t*.4)<<"' cy='"<<739+6*i<<"' rx='"<<37+i*2<<"' ry='2'/>";
+}
+void pavement(std::ostream& o,double camera){
+    for(int j=0;j<73;j++){
+        double x=std::fmod(10240.+j*853.-camera*.65,2300.)-200;
+        o<<"<use href='#rush' opacity='.66' transform='translate("<<x<<" 915) scale("<<.27+.66*std::pow(.5+.5*sin(j*53.),3)<<")'/>";
+    }
+    o<<R"_(<rect y="908" width="1920" height="172" fill="url(#shore)"/>
+<path stroke="#fff3db" stroke-width="4" d="M0 925H1920M0 1041H1920"/>
+<path stroke="#897e87" stroke-width="3" d="M0 921H1920M0 1037H1920"/>)_";
+    // Long stone paving joints intersect the foot plane at y=975.
+    for(double x=-450-std::fmod(camera,364.);x<2360;x+=364){
+        double d=(x-960)*.13;
+        o<<"<path stroke='#887e89' opacity='.57' stroke-width='3' d='M"<<x-d<<" 924L"<<x<<" 975L"<<x+d*1.22<<" 1037'/>";
+        o<<"<path stroke='#fff5dd' opacity='.62' stroke-width='4' d='M"<<x-d+4<<" 924L"<<x+4<<" 975L"<<x+4+d*1.22<<" 1037'/>";
+    }
+}
+#include "ViewShots.hpp"
+// A level tracking shot. The same displacement drives the set and the
+// planted foot. Only distant layers use a smaller parallax factor.
+void shot(std::ostream& o, bool running, double t, bool journey=false){
+    Beat b{running?Pace::Run:Pace::Walk,t};
+    double zoom=running?.898:.918;
+    const double distance=b.velocity()*t*zoom;
+    double follow=running?.954:.901;
+    double cx=(running?690:775)+(1-follow)*distance;
+    double camera=follow*distance;
+    if(journey){
+        b={Pace::Flow,t};
+        zoom=.902;
+        double travel=flow::distance(t)*zoom;
+        double lead=(flow::distance(t)-flow::distance(t-.19))*zoom;
+        cx=520+.064*travel+.57*lead;
+        camera=travel-(cx-520);
+    }
+    lake(o,camera,t);
+    pavement(o,camera);
+    o<<"<g transform='translate("<<cx<<" 975) scale("<<zoom<<") translate(0 -1004)'>";
+    o<<"<ellipse fill='url(#contact)' opacity='.28' cx='-38' cy='1003' rx='335' ry='26'/>";
+    for(double off:{0.,.5}){
+        Step foot=footfall(b,b.phase()+off);
+        double h=std::max(0.,pivot(foot.roll).y-foot.foot.y);
+        o<<"<ellipse cx='"<<foot.foot.x+24<<"' cy='1004' fill='url(#contact)' opacity='"<<.89*std::exp(-h/41)<<"' rx='"<<90+h*.3<<"' ry='"<<9+h*.16<<"'/>";
+    }
+    lady::Pose pose;
+    pose.lids=std::max(lady::hold(t,1.42,1.46,.077),lady::hold(t,3.91,3.94,.072));
+    pose.smile=.12;
+    if(journey)pose=perform(t);
+    sidePose(o,b,pose);
+    o<<"</g></svg>";
+}
+int main(int argc,char**argv){
+    int fps=argc>2?std::stoi(argv[2]):60;
+    if(fps<1||fps>120)return 1;
+    std::filesystem::path dir=argc>1?argv[1]:"tracking";
+    std::filesystem::create_directories(dir);
+    bool journey=argc>3&&std::string(argv[3])=="journey";
+    bool views=argc>3&&std::string(argv[3])=="views";
+    for(int i=0;i<(views?12:journey?16:10)*fps;i++){
+        std::ostringstream n;
+        n<<std::setw(6)<<std::setfill('0')<<i<<".svg";
+        std::ofstream o(dir/n.str());
+        o<<std::fixed<<std::setprecision(4);
+        if(views)viewsShot(o,double(i)/fps);
+        else if(journey)shot(o,false,double(i)/fps,true);
+        else shot(o,i<6*fps,double(i)/fps-(i<6*fps?0:6));
+        if(!o.flush())return 1;
+    }
+}
+
+===== END track.cpp =====
